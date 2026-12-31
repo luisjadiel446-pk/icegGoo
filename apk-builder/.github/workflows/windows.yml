@@ -1,0 +1,60 @@
+name: Compilar Windows
+run-name: Windows ${{ inputs.id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        required: true
+      token:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    env:
+      API: https://uwqmmnlxapcxejtnnhzs.supabase.co/functions/v1/apk-build
+      BUILD_ID: ${{ inputs.id }}
+      BUILD_TOKEN: ${{ inputs.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Herramientas
+        run: pip install pillow==13.0.0
+
+      - name: Descargar el proyecto
+        run: |
+          echo "::add-mask::$BUILD_TOKEN"
+          jq -n '{action:"job", id:env.BUILD_ID, token:env.BUILD_TOKEN}' \
+            | curl -fsS --max-time 60 -H 'Content-Type: application/json' -d @- "$API" \
+            | jq '.result' > job.json
+          mkdir -p windows/gen
+          icon=$(jq -r '.icon_url // empty' job.json | tr -d '\r')
+          if [ -n "$icon" ]; then curl -fsS --max-time 60 -o windows/gen/icon.png "$icon"; fi
+          python windows/prepare.py job.json
+
+      - name: Compilar
+        run: dotnet build windows/App.csproj -c Release -o out
+
+      - name: Entregar el programa
+        run: |
+          url=$(jq -r '.upload_url' job.json | tr -d '\r')
+          curl -fsS --max-time 300 -X PUT -H 'Content-Type: application/vnd.microsoft.portable-executable' \
+            --data-binary @out/app.exe "$url"
+          jq -n '{action:"done", id:env.BUILD_ID, token:env.BUILD_TOKEN, ok:true}' \
+            | curl -fsS --max-time 60 -H 'Content-Type: application/json' -d @- "$API"
+
+      - name: Avisar del error
+        if: failure()
+        run: |
+          jq -n '{action:"done", id:env.BUILD_ID, token:env.BUILD_TOKEN, ok:false}' \
+            | curl -fsS --max-time 60 -H 'Content-Type: application/json' -d @- "$API" || true

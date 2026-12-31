@@ -1,0 +1,3 @@
+{"title":"Prueba \"ñ\" & <más>","main":"index.html","package":"app.icegloo.p99999999000000000000000000000000","version_code":1,
+"files":{"index.html":"<!doctype html><meta charset=utf-8><link rel=stylesheet href=css/a.css><h1 id=t>hola</h1><a id=fuera href=https://example.com>fuera</a><script src=a.js></script>",
+"css/a.css":"h1{color:rgb(1, 2, 3)}","a.js":"const n=Number(localStorage.getItem('n')||0)+1;localStorage.setItem('n',n);document.title='abierta '+n;"}}
