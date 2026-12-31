@@ -225,7 +225,7 @@ export async function run(db: any, grant: Grant, tool: string, args: any) {
       must(await db.from("terminal_sessions").upsert({ user_id: me, project_id: id, isolated: args.isolated === true, seen_at: now }, { onConflict: "user_id,project_id" }));
       // Lo que nadie aprobó en 10 minutos ya no se ejecuta.
       must(await db.from("terminal_commands").update({ status: "caducado" }).eq("user_id", me).eq("project_id", id).eq("status", "pendiente").lt("created_at", new Date(Date.now() - 600_000).toISOString()));
-      return must(await db.from("terminal_commands").select("id, author_name, command").eq("user_id", me).eq("project_id", id).eq("status", "pendiente").order("id", { ascending: true }).limit(5));
+      return must(await db.from("terminal_commands").select("id, author_name, command, decision").eq("user_id", me).eq("project_id", id).eq("status", "pendiente").order("id", { ascending: true }).limit(5));
     }
     case "terminal_finish": {
       const { id: pid } = await ownProject();

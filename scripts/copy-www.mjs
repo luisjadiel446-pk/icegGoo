@@ -1,37 +1,16 @@
+// Copia la web a la carpeta que empaqueta cada app: www/ (Android) y windows/web/ (Windows).
 import { cp, mkdir, rm } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const www = path.join(root, "www");
-const files = [
-  "index.html",
-  "styles.css",
-  "app.js",
-  "ice-code.js",
-  "config.js",
-  "app.css",
-  "store.js",
-  "mcp.js",
-  "secciones.js",
-  "grupos.js",
-  "admin.js",
-  "apk.js",
-  "conectores.js",
-  "oauth.html",
-  "oauth.js",
-  "sandbox.js",
-  "runner.html",
-  "runner.js",
-  "sw.js",
-  "manifest.webmanifest"
-];
+// Las apps no usan oauth.html (se abre en el navegador) ni sw.js (ya llevan los archivos dentro).
+const WEB = ["index.html", "runner.html", "manifest.webmanifest", "js", "css", "vendor", "assets"];
 
-await mkdir(www, { recursive: true });
-for (const file of files) await cp(path.join(root, file), path.join(www, file));
-await cp(path.join(root, "vendor"), path.join(www, "vendor"), { recursive: true });
-await rm(path.join(www, "assets"), { recursive: true, force: true });
-await cp(path.join(root, "assets"), path.join(www, "assets"), { recursive: true });
-
-console.log(`Copiados ${files.length} archivos y los iconos de IceGloo a www/.`);
-
+for (const target of ["www", "windows/web"]) {
+  const folder = path.join(root, target);
+  await rm(folder, { recursive: true, force: true });
+  await mkdir(folder, { recursive: true });
+  for (const name of WEB) await cp(path.join(root, name), path.join(folder, name), { recursive: true });
+}
+console.log("Web copiada a www/ y windows/web/.");

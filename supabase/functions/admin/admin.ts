@@ -1,6 +1,7 @@
 // Acciones de administración. Solo las cuentas de ice_admins, con un inicio de sesión reciente.
 export class Refused extends Error {
-  constructor(message: string, public status = 422) { super(message); }
+  status: number;
+  constructor(message: string, status = 422) { super(message); this.status = status; }
 }
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -54,7 +55,7 @@ async function target(db: any, userId: unknown) {
 async function item(db: any, itemId: unknown) {
   const id = String(itemId ?? "");
   if (!UUID.test(id)) throw new Refused("Publicación no válida.");
-  const found = must<any>(await db.from("store_items").select("id, title, files, images").eq("id", id).maybeSingle());
+  const found = must<any>(await db.from("store_items").select("id, title, category, owner_id, files, images, review").eq("id", id).maybeSingle());
   if (!found) throw new Refused("No existe esa publicación.", 404);
   return found;
 }
@@ -66,10 +67,26 @@ export async function run(db: any, jwt: string, body: any, now = Math.floor(Date
   const query = String(body.query ?? "").trim().toLowerCase().slice(0, 100);
 
   switch (body.action) {
+    case "reviews":
     case "store": {
-      const rows = must<any[]>(await db.from("store_items").select("id, title, category, owner_id, hidden, created_at").order("created_at", { ascending: false }).limit(500));
+      let found = db.from("store_items").select("id, title, description, category, version, files, owner_id, hidden, review, created_at");
+      if (body.action === "reviews") found = found.eq("review", "pendiente");
+      const rows = must<any[]>(await found.order("created_at", { ascending: body.action === "reviews" }).limit(500));
       const names = new Map(must<any[]>(await db.from("ice_profiles").select("user_id, username")).map((row) => [row.user_id, row.username]));
       return rows.map((row) => ({ ...row, owner: names.get(row.owner_id) ?? "" })).filter((row) => (row.title + " " + row.owner).toLowerCase().includes(query)).slice(0, 100);
+    }
+    // Se aprueban los archivos que se revisaron: si cambiaron mientras tanto, hay que mirarlos otra vez.
+    case "review": {
+      const found = await item(db, body.id);
+      const ok = body.ok === true;
+      const note = String(body.note ?? "").trim().slice(0, 300);
+      if (found.review !== "pendiente" || found.files?.[0]?.path !== body.path) throw new Refused("Esa publicación cambió. Actualiza la lista.", 409);
+      if (!ok && !note) throw new Refused("Escribe el motivo para que su autor pueda corregirlo.");
+      await log(ok ? "aprobar APK" : "rechazar APK", `${found.title} (${found.id})${ok ? "" : ": " + note}`);
+      const done = must<any[]>(await db.from("store_items").update({ review: ok ? "aprobado" : "rechazado", review_note: ok ? "" : note })
+        .eq("id", found.id).eq("review", "pendiente").eq("files", JSON.stringify(found.files)).select("id"));
+      if (!done.length) throw new Refused("Esa publicación cambió. Actualiza la lista.", 409);
+      return { ok: true };
     }
     case "hide": {
       const found = await item(db, body.id);
@@ -82,7 +99,9 @@ export async function run(db: any, jwt: string, body: any, now = Math.floor(Date
       const found = await item(db, body.id);
       await log("borrar publicación", `${found.title} (${found.id})`);
       must(await db.from("store_items").delete().eq("id", found.id));
-      const paths = [...(found.files ?? []).map((file: any) => file.path), ...(found.images ?? [])];
+      // Las rutas las escribió el dueño: nunca se borra nada fuera de su carpeta.
+      const paths = [...(found.files ?? []).map((file: any) => file.path), ...(found.images ?? [])]
+        .filter((path) => typeof path === "string" && path.startsWith(found.owner_id + "/"));
       if (paths.length) await db.storage.from("store").remove(paths);
       return { ok: true };
     }
@@ -127,8 +146,18 @@ export async function run(db: any, jwt: string, body: any, now = Math.floor(Date
       must(await db.from("ice_profiles").update({ username: "user_" + user.id.replaceAll("-", "").slice(0, 12), avatar: null }).eq("user_id", user.id));
       return { ok: true };
     }
+    case "stats": {
+      const [users, items] = [await allUsers(db), must<any[]>(await db.from("store_items").select("hidden, review").limit(5000))];
+      return {
+        users: users.length, suspended: users.filter((user) => user.banned_until && Date.parse(user.banned_until) / 1000 > now).length,
+        items: items.length, hidden: items.filter((row) => row.hidden).length, pending: items.filter((row) => row.review === "pendiente").length,
+      };
+    }
     case "log":
       return must(await db.from("ice_admin_log").select("slot, action, target, created_at").order("id", { ascending: false }).limit(100));
+    case "export":
+      await log("exportar registro", "");
+      return must(await db.from("ice_admin_log").select("slot, action, target, created_at").order("id", { ascending: false }).limit(5000));
     default:
       throw new Refused("Acción desconocida.", 400);
   }

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none"><g id="iceberg-crown">
+        <path d="M23,50 L36,30 L44,35 L58,10 L78,29 L95,45 L66,55 Z" fill="#0284C7"/>
+        <polygon points="23,50 36,30 44,35 41,52" fill="#67E8F9"/>
+        <polygon points="41,52 44,35 58,10 59,38 66,55" fill="#22D3EE"/>
+        <polygon points="58,10 78,29 59,38" fill="#0EA5E9"/>
+        <polygon points="59,38 78,29 95,45 66,55" fill="#0284C7"/>
+      </g>
+      <g id="iceberg-depth">
+        <path d="M16,59 L66,65 L103,52.5 L86,81 L52,112 L32,86 Z" fill="#4C1D95"/>
+        <polygon points="16,59 66,65 59,91 32,86" fill="#A855F7"/>
+        <polygon points="66,65 103,52.5 86,81 59,91" fill="#7E22CE"/>
+        <polygon points="32,86 59,91 52,112" fill="#6B21A8"/>
+        <polygon points="59,91 86,81 52,112" fill="#4C1D95"/>
+      </g>
+</svg>

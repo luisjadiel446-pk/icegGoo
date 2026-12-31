@@ -1,26 +1,35 @@
-const CACHE_NAME = "icegloo-shell-v17";
+const CACHE_NAME = "icegloo-shell-2.0.0";
 const SHELL_FILES = [
   "./",
   "./index.html",
-  "./styles.css",
-  "./config.js",
-  "./vendor/supabase.js",
-  "./app.js",
-  "./ice-code.js",
-  "./app.css",
-  "./store.js",
-  "./mcp.js",
-  "./secciones.js",
-  "./grupos.js",
-  "./admin.js",
-  "./apk.js",
-  "./conectores.js",
   "./oauth.html",
-  "./oauth.js",
-  "./sandbox.js",
   "./runner.html",
-  "./runner.js",
   "./manifest.webmanifest",
+  "./assets/icegloo-mark.svg",
+  "./css/base.css",
+  "./css/acceso.css",
+  "./css/app.css",
+  "./vendor/supabase.js",
+  "./vendor/codemirror.js",
+  "./vendor/codemirror.css",
+  "./js/admin.js",
+  "./js/apk.js",
+  "./js/app.js",
+  "./js/paginas.js",
+  "./js/termux.js",
+  "./js/vivo.js",
+  "./js/conectores.js",
+  "./js/config.js",
+  "./js/grupos.js",
+  "./js/ice-code.js",
+  "./js/mcp.js",
+  "./js/oauth.js",
+  "./js/plataforma.js",
+  "./js/runner.js",
+  "./js/sandbox.js",
+  "./js/secciones.js",
+  "./js/store.js",
+  "./js/ui.js",
   "./assets/icegloo-icon-192.png",
   "./assets/icegloo-icon-512.png"
 ];
@@ -52,7 +61,12 @@ self.addEventListener("fetch", (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(request).then((cached) => cached || caches.match("./index.html")))
+      .catch(async () => {
+        const cached = await caches.match(request);
+        if (cached) return cached;
+        // La portada solo sustituye a páginas: nunca a un script o una imagen que falte.
+        return request.mode === "navigate" ? caches.match("./index.html") : Response.error();
+      })
   );
 });
 

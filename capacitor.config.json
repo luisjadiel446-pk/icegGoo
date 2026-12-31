@@ -1,6 +1,9 @@
 {
-  "appId": "com.misterborder56.icegloo",
+  "appId": "com.icegloo.app",
   "appName": "IceGloo",
-  "webDir": "www"
+  "webDir": "www",
+  "backgroundColor": "#0b0d10",
+  "plugins": {
+    "SystemBars": { "style": "DARK", "initialViewportFitValueHint": "cover" }
+  }
 }
-
