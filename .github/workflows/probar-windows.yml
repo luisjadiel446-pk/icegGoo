@@ -22,7 +22,7 @@ jobs:
         working-directory: apk-builder
         run: |
           python windows/prepare.py test/job.json
-          dotnet build windows/App.csproj -c Release -o out
+          dotnet build windows/App.csproj -c Release -o out -p:DefineConstants=PRUEBA
           mkdir solo && cp out/app.exe solo/ && ls -l solo
       - name: Abrir y comprobar
         working-directory: apk-builder

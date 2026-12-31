@@ -88,7 +88,11 @@ static class Program
         {
             try
             {
-                var environment = await CoreWebView2Environment.CreateAsync(null, Path.Combine(root, "data"));
+                CoreWebView2EnvironmentOptions options = null;
+#if PRUEBA // Solo en la prueba automática; los .exe de usuarios no llevan puerto de depuración.
+                options = new CoreWebView2EnvironmentOptions("--remote-debugging-port=9222");
+#endif
+                var environment = await CoreWebView2Environment.CreateAsync(null, Path.Combine(root, "data"), options);
                 await web.EnsureCoreWebView2Async(environment);
                 var core = web.CoreWebView2;
                 core.Settings.AreHostObjectsAllowed = false;
