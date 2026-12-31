@@ -2,7 +2,9 @@
 (() => {
   "use strict";
   const byId = (id) => document.getElementById(id);
-  const LABELS = { web: "Página", juego: "Juego", apk: "APK" };
+  const LABELS = { web: "Página", juego: "Juego", apk: "APK", windows: "Windows" };
+  // Publicaciones que se descargan en vez de abrirse en el visor.
+  const DOWNLOADS = ["apk", "windows"];
   let items = [];
   let draft = null;
   let tab = "web";
@@ -54,8 +56,8 @@
       if (item.description) card.append(element("p", "", item.description));
       card.append(element("small", "", `★ ${item.rating} (${item.votes}) · ${item.downloads} usos`));
       const actions = element("div", "row");
-      actions.append(button(item.category === "apk" ? "Descargar" : "Abrir", "btn btn--main", () => use(item)));
-      if (item.category !== "apk") actions.append(button("Compartir", "btn", () => share(item)));
+      actions.append(button(DOWNLOADS.includes(item.category) ? "Descargar" : "Abrir", "btn btn--main", () => use(item)));
+      if (!DOWNLOADS.includes(item.category)) actions.append(button("Compartir", "btn", () => share(item)));
       const stars = element("select", "input");
       stars.setAttribute("aria-label", "Calificar " + item.title);
       stars.add(new Option("Calificar", ""));
@@ -86,7 +88,7 @@
 
   function use(item) {
     client().rpc("store_download", { p_id: item.id }).then(() => {});
-    if (item.category === "apk") {
+    if (DOWNLOADS.includes(item.category)) {
       const link = element("a");
       link.href = fileUrl(item.files[0].path) + "?download=" + encodeURIComponent(item.files[0].name);
       link.click();
@@ -142,7 +144,7 @@
     const id = /^#app=([0-9a-f-]{36})$/i.exec(location.hash)?.[1];
     if (!id || !client()) return;
     const { data } = await client().from("store_items").select("*").eq("id", id).maybeSingle();
-    if (data && data.category !== "apk") use(data);
+    if (data && !DOWNLOADS.includes(data.category)) use(data);
   }
 
   function hideViewer() {
@@ -157,16 +159,16 @@
     if (history.state?.viewer) history.back(); else hideViewer();
   }
 
-  // Con proyecto publica una página; sin proyecto publica un archivo .apk.
+  // Con proyecto publica una página; sin proyecto publica un .apk, o el .exe que compiló Studio.
   async function publishDialog({ project = null, entry = null, file = null } = {}) {
     draft = { project, entry, file, existing: null };
     byId("publishForm").reset();
     byId("publishError").textContent = "";
-    byId("publishTitle").textContent = project ? "Publicar página" : "Publicar APK";
+    byId("publishTitle").textContent = project ? "Publicar página" : /\.exe$/i.test(file?.name) ? "Publicar programa de Windows" : "Publicar APK";
     byId("apkField").hidden = Boolean(project || file);
     byId("pageOptions").hidden = !project;
     byId("publishCategory").closest("label").hidden = !project;
-    byId("publishName").value = project ? project.name.slice(0, 60) : file ? file.name.replace(/\.apk$/i, "") : "";
+    byId("publishName").value = project ? project.name.slice(0, 60) : file ? file.name.replace(/\.(apk|exe)$/i, "") : "";
     byId("unpublishButton").hidden = true;
     byId("publishDialog").hidden = false;
     if (!project) return;
@@ -191,10 +193,12 @@
     const apk = draft.file || byId("apkInput").files[0];
     const fail = (text) => { byId("publishError").textContent = text; };
     if (!title) return fail("Escribe un nombre.");
-    if (!project && !/\.apk$/i.test(apk?.name || "")) return fail("Elige un archivo .apk.");
+    // A mano solo se suben APK; el .exe llega desde la compilación.
+    const windows = Boolean(draft.file) && /\.exe$/i.test(draft.file.name);
+    if (!project && !windows && !/\.apk$/i.test(apk?.name || "")) return fail("Elige un archivo .apk.");
     const icon = byId("iconInput").files[0];
     if (icon && icon.size > 1024 * 1024) return fail("El icono pasa de 1 MB.");
-    if (apk && apk.size > 50 * 1024 * 1024) return fail("El APK pasa de 50 MB.");
+    if (apk && apk.size > 50 * 1024 * 1024) return fail("El archivo pasa de 50 MB.");
 
     byId("publishSubmit").disabled = true;
     fail("Subiendo…");
@@ -206,9 +210,9 @@
         ? [[entry, project.files[entry]], ...Object.entries(project.files).filter(([name]) => name !== entry)]
         : [[apk.name, apk]];
       for (const [index, [name, content]] of sources.entries()) {
-        const path = `${folder}/${index}${project ? "" : ".apk"}`;
+        const path = `${folder}/${index}${project ? "" : windows ? ".exe" : ".apk"}`;
         const body = project ? new Blob([content], { type: "text/plain;charset=utf-8" }) : content;
-        const options = project ? {} : { contentType: "application/vnd.android.package-archive" };
+        const options = project ? {} : { contentType: windows ? "application/vnd.microsoft.portable-executable" : "application/vnd.android.package-archive" };
         const { error } = await client().storage.from("store").upload(path, body, options);
         if (error) throw error;
         uploaded.push({ name, path });
@@ -226,7 +230,7 @@
         orientation: project ? byId("publishOrientation").value : "any",
         fullscreen: Boolean(project) && byId("publishFullscreen").checked,
         title, description: byId("publishDescription").value.trim(),
-        category: project ? byId("publishCategory").value : "apk",
+        category: project ? byId("publishCategory").value : windows ? "windows" : "apk",
         files: uploaded.filter((file) => file.name), main_file: project ? entry : null, project_id: project?.id ?? null
       };
       const query = existing

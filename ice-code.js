@@ -286,6 +286,7 @@ mostrar();
     byId("deleteProjectButton").hidden = !mine;
     byId("publishButton").hidden = !mine;
     byId("apkButton").hidden = !mine;
+    byId("windowsButton").hidden = !mine;
     const last = prefs.get("file:" + project.id);
     openFile(last in project.files ? last : mainFile());
     status("Guardado", "success");
@@ -668,6 +669,9 @@ mostrar();
   });
   byId("apkButton").addEventListener("click", async () => {
     if (state.project && await save()) window.IceApk.open(state.project);
+  });
+  byId("windowsButton").addEventListener("click", async () => {
+    if (state.project && await save()) window.IceApk.open(state.project, "windows");
   });
   byId("themeSelect").addEventListener("change", (event) => { prefs.set("theme", event.target.value); applySettings(); });
   byId("fontSelect").addEventListener("change", (event) => { prefs.set("font", event.target.value); applySettings(); });

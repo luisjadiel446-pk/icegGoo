@@ -209,6 +209,7 @@
           <button type="button" class="file-chip" data-tab="web">Páginas</button>
           <button type="button" class="file-chip" data-tab="juego">Juegos</button>
           <button type="button" class="file-chip" data-tab="apk">APK</button>
+          <button type="button" class="file-chip" data-tab="windows">Windows</button>
           <button type="button" class="file-chip" data-tab="mine">Mis publicaciones</button>
         </div>
         <div class="row">
@@ -225,6 +226,7 @@
           <button id="teamPill" class="team-pill" type="button" hidden></button>
           <button id="publishButton" class="btn btn--main" type="button">⇪ Publicar</button>
           <button id="apkButton" class="btn" type="button">📱 APK</button>
+            <button id="windowsButton" class="btn" type="button">💻 Windows</button>
           <button id="teamButton" class="btn desk" type="button">👤+ Invitar</button>
           <select id="projectSelect" class="input" aria-label="Proyecto"></select>
           <details id="projectMenu" class="menu">
@@ -487,10 +489,10 @@
 
   <div id="apkDialog" class="overlay" hidden>
     <form id="apkForm" class="box" novalidate>
-      <h2>Crear APK</h2>
+      <h2 id="apkTitle">Crear APK</h2>
       <label>Nombre de la app<input id="apkName" class="input" type="text" maxlength="30"></label>
       <label>Icono (PNG cuadrado, máximo 500 KB)<input id="apkIcon" class="input" type="file" accept="image/png"></label>
-      <p class="muted">Puedes crear 2 APK cada 3 días. No pongas claves secretas: cualquiera que tenga el APK puede ver sus archivos.</p>
+      <p class="muted">Cada 3 días puedes crear 1 programa de Windows o 2 APK de Android. No pongas claves secretas: cualquiera que tenga la app puede ver sus archivos.</p>
       <p id="apkStatus" class="muted" role="status"></p>
       <button id="apkSubmit" class="btn btn--main" type="submit">Compilar</button>
       <button id="apkClose" class="btn" type="button">Cerrar</button>
