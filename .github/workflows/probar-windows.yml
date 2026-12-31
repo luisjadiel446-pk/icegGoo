@@ -27,3 +27,8 @@ jobs:
       - name: Abrir y comprobar
         working-directory: apk-builder
         run: python test/abrir.py solo/app.exe
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pantalla
+          path: apk-builder/pantalla.png

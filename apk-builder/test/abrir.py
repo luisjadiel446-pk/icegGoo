@@ -18,6 +18,11 @@ with sync_playwright() as p:
                 except Exception as error:
                     last = error
             else:
+                from PIL import ImageGrab
+                ImageGrab.grab().save("pantalla.png")
+                print("proceso vivo:", app.poll() is None, "codigo:", app.poll())
+                subprocess.run('tasklist | findstr /i "app.exe msedgewebview2"', shell=True)
+                subprocess.run('dir /s /b "%LOCALAPPDATA%\\IceGloo"', shell=True)
                 sys.exit(f"No abrió: {last}")
             assert page.title() == f"abierta {run}", page.title()  # localStorage se conserva
             assert page.url == "https://appassets.example/index.html", page.url
