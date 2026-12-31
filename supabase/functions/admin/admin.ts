@@ -54,7 +54,7 @@ async function target(db: any, userId: unknown) {
 async function item(db: any, itemId: unknown) {
   const id = String(itemId ?? "");
   if (!UUID.test(id)) throw new Refused("Publicación no válida.");
-  const found = must<any>(await db.from("store_items").select("id, title, files, images").eq("id", id).maybeSingle());
+  const found = must<any>(await db.from("store_items").select("id, title, owner_id, files, images").eq("id", id).maybeSingle());
   if (!found) throw new Refused("No existe esa publicación.", 404);
   return found;
 }
@@ -82,7 +82,9 @@ export async function run(db: any, jwt: string, body: any, now = Math.floor(Date
       const found = await item(db, body.id);
       await log("borrar publicación", `${found.title} (${found.id})`);
       must(await db.from("store_items").delete().eq("id", found.id));
-      const paths = [...(found.files ?? []).map((file: any) => file.path), ...(found.images ?? [])];
+      // Las rutas las escribió el dueño: nunca se borra nada fuera de su carpeta.
+      const paths = [...(found.files ?? []).map((file: any) => file.path), ...(found.images ?? [])]
+        .filter((path) => typeof path === "string" && path.startsWith(found.owner_id + "/"));
       if (paths.length) await db.storage.from("store").remove(paths);
       return { ok: true };
     }
