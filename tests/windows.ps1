@@ -1,4 +1,4 @@
-\uFEFF# Instala IceGloo, lo abre con --prueba y comprueba el resultado.
+# Instala IceGloo, lo abre con --prueba y comprueba el resultado.
 param([string]$Setup, [string]$Out)
 $ErrorActionPreference = "Stop"
 New-Item -ItemType Directory -Force $Out | Out-Null
