@@ -17,7 +17,7 @@ namespace IceGlooApp
     {
         // El servidor solo acepta peticiones de este origen y del de la web.
         const string Origin = "https://localhost";
-        static readonly Color Dark = Color.FromArgb(9, 7, 15);
+        static readonly Color Dark = Color.FromArgb(11, 13, 16);
 
         readonly WebView2 web = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = Dark };
         readonly string data;
