@@ -17,6 +17,7 @@
 
   // Al publicar cambios se añade una versión arriba.
   const NEWS = [
+    ["1.3", "31 dic 2026", ["Crea un programa de Windows (.exe) de tu proyecto desde Studio.", "Cupo compartido cada 3 días: 1 de Windows o 2 APK de Android."]],
     ["1.2", "30 dic 2026", ["Crea un APK de tu proyecto desde Studio (2 cada 3 días)."]],
     ["1.1", "30 dic 2026", ["La terminal ya no aísla por defecto (se activa con --aislar).", "Las IA pueden dejar servidores encendidos y apagarlos, con tu permiso.", "Sin límite de 2 minutos."]],
     ["1.0", "30 dic 2026", ["Cuentas de administración protegidas."]],
@@ -180,10 +181,10 @@
     }));
     byId("libraryItems").replaceChildren(...(items.data.length ? items.data.map((item) => {
       const card = node("article", "store-card");
-      card.append(node("span", "tag", { web: "Página", juego: "Juego", apk: "APK" }[item.category] || item.category), node("h3", "", item.title),
+      card.append(node("span", "tag", { web: "Página", juego: "Juego", apk: "APK", windows: "Windows" }[item.category] || item.category), node("h3", "", item.title),
         node("small", "", (item.version ? "Versión " + item.version + " · " : "") + item.downloads + " usos"));
       const row = node("div", "row");
-      row.append(button(item.category === "apk" ? "Descargar" : "Abrir", "btn", () => window.IceStore.open(item)));
+      row.append(button(["apk", "windows"].includes(item.category) ? "Descargar" : "Abrir", "btn", () => window.IceStore.open(item)));
       card.append(row);
       return card;
     }) : [node("p", "muted", "Aún no has publicado nada.")]));

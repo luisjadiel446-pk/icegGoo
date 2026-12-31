@@ -1,4 +1,6 @@
-# Compilador de APK de IceGloo
+# Compilador de APK y Windows de IceGloo
+
+`windows/` y `.github/workflows/windows.yml` crean un `.exe` (WebView2); no necesitan secretos.
 
 Copia de este contenido en el repositorio privado `icegGloo-apk`. Lo lanza la función `apk-build` de Supabase.
 
