@@ -17,7 +17,7 @@
     updatePassword: byId("updatePasswordForm")
   };
 
-  byId("year").textContent = String(new Date().getFullYear());
+  byId("landingVersion").textContent = platform.version;
 
   const safeStorage = {
     read(store, key) {
@@ -35,11 +35,15 @@
     session: (() => { try { return window.sessionStorage; } catch { return null; } })()
   };
 
-  // La sesión se conserva siempre en este dispositivo hasta que se cierre.
+  // «Mantener sesión iniciada»: sin marcar, la sesión dura hasta cerrar la pestaña o la app.
+  const REMEMBER = "icegloo-remember";
+  const remembered = () => safeStorage.read(browserStores.local, REMEMBER) !== "0";
+  const remember = () => safeStorage.write(browserStores.local, REMEMBER, byId("rememberMe").checked ? "1" : "0");
   const sessionStorageAdapter = {
-    getItem: (key) => safeStorage.read(browserStores.local, key) ?? safeStorage.read(browserStores.session, key),
+    getItem: (key) => safeStorage.read(browserStores.session, key) ?? safeStorage.read(browserStores.local, key),
     setItem(key, value) {
-      if (!safeStorage.write(browserStores.local, key, value)) safeStorage.write(browserStores.session, key, value);
+      const [first, second] = remembered() ? [browserStores.local, browserStores.session] : [browserStores.session, browserStores.local];
+      if (safeStorage.write(first, key, value)) safeStorage.remove(second, key); else safeStorage.write(second, key, value);
     },
     removeItem(key) {
       safeStorage.remove(browserStores.local, key);
@@ -80,12 +84,13 @@
     const showOAuth = mode === "login" || mode === "register";
     oauthDivider.hidden = !showOAuth;
     googleOAuthButton.hidden = !showOAuth;
+    byId("rememberRow").hidden = !showOAuth;
 
     const headings = {
-      login: ["Qué bueno verte.", "Entra a tu cuenta y vuelve a tu espacio."],
-      register: ["Empieza por aquí.", "Crea tu cuenta IceGloo con tu correo electrónico."],
-      recover: ["Recupera tu acceso.", "Te enviaremos un enlace si la cuenta puede recibirlo."],
-      updatePassword: ["Elige una clave nueva.", "Guarda una contraseña segura para volver a entrar."]
+      login: ["Bienvenido a IceGloo", "Inicia sesión para acceder a tu espacio de trabajo"],
+      register: ["Crea tu cuenta", "Empieza gratis con tu correo electrónico"],
+      recover: ["Recupera tu acceso", "Te enviaremos un enlace si la cuenta puede recibirlo"],
+      updatePassword: ["Elige una clave nueva", "Guarda una contraseña segura para volver a entrar"]
     };
     authTitle.textContent = headings[mode][0];
     authSubtitle.textContent = headings[mode][1];
@@ -168,6 +173,7 @@
 
   async function handleGoogleOAuth() {
     if (!supabase) return;
+    remember();
     googleOAuthButton.disabled = true;
     googleOAuthButton.setAttribute("aria-busy", "true");
     setStatus("Conectando con Google…", "info");
@@ -230,6 +236,7 @@
     if (/^admin[1-8]$/i.test(email)) email = email.toLowerCase() + "@admin.icegloo.invalid";
     else if (!/^[^@\s]+@[^@\s]+$/.test(email)) { setStatus("Escribe un correo válido.", "error"); return; }
     const password = byId("loginPassword").value;
+    remember();
     setBusy(form, true);
     setStatus("Comprobando tu acceso…", "info");
     try {
@@ -248,6 +255,7 @@
     event.preventDefault();
     const form = forms.register;
     if (!form.reportValidity()) return;
+    remember();
     const email = byId("registerEmail").value.trim();
     const password = byId("registerPassword").value;
     const username = byId("registerUsername").value.trim().toLowerCase();
@@ -341,6 +349,7 @@
       const mode = button.dataset.mode;
       recoveryMode = mode === "updatePassword";
       setMode(mode);
+      if (button.closest(".lp-cta")) document.querySelector(".auth-card").scrollIntoView({ behavior: "smooth", block: "center" });
     });
   }
   for (const button of document.querySelectorAll("[data-password-target]")) {
@@ -359,6 +368,22 @@
   forms.recover.addEventListener("submit", handleRecovery);
   forms.updatePassword.addEventListener("submit", handlePasswordUpdate);
   googleOAuthButton.addEventListener("click", handleGoogleOAuth);
+
+  // Conexión, y la app para el sistema de quien visita la portada.
+  const online = () => {
+    byId("net").textContent = navigator.onLine ? "● En línea" : "○ Sin conexión";
+    byId("net").toggleAttribute("data-off", !navigator.onLine);
+  };
+  online();
+  window.addEventListener("online", online);
+  window.addEventListener("offline", online);
+  const system = platform.native ? null : /Android/.test(navigator.userAgent) ? "android" : /Windows/.test(navigator.userAgent) ? "windows" : null;
+  if (system) platform.release().then((latest) => {
+    if (!latest?.[system]) return;
+    byId("landingDownload").href = latest[system];
+    byId("landingDownload").textContent = system === "android" ? "Descargar para Android" : "Descargar para Windows";
+    byId("landingDownload").hidden = false;
+  });
   byId("signOutButton").addEventListener("click", handleSignOut);
 
   const config = window.ICEGLOO_CONFIG;

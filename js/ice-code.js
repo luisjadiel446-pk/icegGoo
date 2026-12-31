@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   const { byId, node: element } = window.IceUI;
-  const VIEWS = { store: "Store", studio: "Studio", library: "Biblioteca", groups: "Grupos", chat: "Chat", mcp: "Conectores", news: "Novedades", account: "Cuenta", settings: "Ajustes", admin: "Administración" };
+  const VIEWS = { inicio: "Inicio", store: "Store", studio: "Studio", groups: "Grupos", chat: "Chat IA", termux: "Terminal Termux", mcp: "Conectores", team: "Colaborar", library: "Biblioteca", analytics: "Analíticas", history: "Historial", news: "Novedades", account: "Cuenta", settings: "Ajustes", admin: "Administración" };
   const open = []; // pestañas abiertas del proyecto actual
   const folded = new Set();
   const prefs = {
@@ -30,7 +30,7 @@
 </html>
 `,
     "styles.css": `body { font-family: system-ui, sans-serif; background: #10121a; color: #fff; display: grid; place-items: center; min-height: 100vh; margin: 0; text-align: center; }
-button { padding: 12px 20px; border: 0; border-radius: 10px; background: #9b4be0; color: #fff; font: inherit; }
+button { padding: 12px 20px; border: 0; border-radius: 10px; background: #38bdf8; color: #04121c; font: inherit; }
 `,
     "app.js": `const boton = document.querySelector("#boton");
 const texto = document.querySelector("#texto");
@@ -56,7 +56,7 @@ mostrar();
   }
 
   function show(view) {
-    if (!VIEWS[view]) view = "store";
+    if (!VIEWS[view]) view = "inicio";
     prefs.set("view", view);
     for (const page of document.querySelectorAll(".view")) page.hidden = page.id !== view + "View";
     for (const button of document.querySelectorAll("[data-view]")) {
@@ -64,7 +64,8 @@ mostrar();
       button.classList.toggle("is-active", active);
       if (active) button.setAttribute("aria-current", "page"); else button.removeAttribute("aria-current");
     }
-    byId("viewTitle").textContent = VIEWS[view];
+    byId("crumb").replaceChildren("Workspace / ", element("b", "", VIEWS[view]));
+    byId("topSearch").placeholder = view === "studio" ? "Buscar archivos…" : "Buscar en la Store…";
     document.body.dataset.view = view;
     menu(false);
     if (view === "store") window.IceStore?.load();
@@ -72,6 +73,9 @@ mostrar();
     window.IceSections?.show(view);
     window.IceGroups?.show(view);
     window.IceAdmin?.show(view);
+    window.IceTermux?.show(view);
+    window.IcePages?.show(view);
+    window.IceLive?.run();
     if (view === "studio") refreshProjects();
     if (view === "studio") requestAnimationFrame(() => state.editor?.refresh());
   }
@@ -192,6 +196,7 @@ mostrar();
   function changed() {
     state.dirty = true;
     status("Sin guardar…", "pending");
+    window.IceLive?.soon();
     clearTimeout(state.timer);
     state.timer = setTimeout(save, 800);
   }
@@ -265,7 +270,7 @@ mostrar();
     if (!data) { status("Ya no tienes acceso a este proyecto", "error"); return; }
     if (data.updated_at === project.updated_at) return;
     const full = await client.from("ice_code_projects").select(FIELDS).eq("id", project.id).maybeSingle();
-    if (full.data && state.project === project) { merge(full.data); status("Proyecto actualizado", "success"); }
+    if (full.data && state.project === project) { merge(full.data); window.IceLive?.soon(); status("Proyecto actualizado", "success"); }
   }
 
   let opening = 0;
@@ -303,6 +308,8 @@ mostrar();
     const last = prefs.get("file:" + project.id);
     openFile(last in project.files ? last : mainFile());
     if (empty) changed(); else status("Guardado", "success");
+    window.IceLive?.run();
+    window.IcePages?.show(document.body.dataset.view);
   }
 
   async function createProject(name, { team = false, files = STARTER, main = "index.html" } = {}) {
@@ -340,6 +347,11 @@ mostrar();
     await refreshProjects();
     const project = state.projects.find((item) => item.id === id);
     if (project) await openProject(project);
+  }
+
+  async function openTeam(id) {
+    await openById(id);
+    if (state.project?.id === id) showTeam();
   }
 
   // Cuántas personas comparten el proyecto Team.
@@ -517,8 +529,11 @@ mostrar();
     }
   }
 
+  const runnable = () => state.project && { id: "project-" + state.project.id, files: { ...state.project.files }, entry: mainFile() };
+  window.IceLive?.from(runnable);
+
   function preview() {
-    window.IceStore.runPreview({ id: "project-" + state.project.id, files: { ...state.project.files }, entry: mainFile() });
+    if (state.project) window.IceStore.runPreview(runnable()); else status("Abre un proyecto primero", "error");
   }
 
   function startEditor() {
@@ -543,6 +558,8 @@ mostrar();
     byId("wrapCheck").checked = prefs.get("wrap", "1") === "1";
     byId("numbersCheck").checked = prefs.get("numbers", "1") === "1";
     byId("fullscreenCheck").checked = prefs.get("fullscreen", "0") === "1";
+    byId("glowCheck").checked = prefs.get("glow", "1") === "1";
+    document.body.classList.toggle("no-glow", !byId("glowCheck").checked);
     state.editor?.setOption("lineWrapping", byId("wrapCheck").checked);
     state.editor?.setOption("lineNumbers", byId("numbersCheck").checked);
     state.editor?.refresh();
@@ -578,7 +595,7 @@ mostrar();
     window.IceAdmin?.mount(client, user);
     startEditor();
     applySettings();
-    show(prefs.get("view", "store"));
+    show(prefs.get("view", "inicio"));
     status("Cargando…", "pending");
     const { data, error } = await client.from("ice_code_projects")
       .select(LIST).order("updated_at", { ascending: false });
@@ -599,6 +616,8 @@ mostrar();
     window.IceSections?.reset();
     window.IceGroups?.reset();
     window.IceAdmin?.reset();
+    window.IceTermux?.reset();
+    window.IcePages?.reset();
     Object.assign(state, { client: null, user: null, projects: [], project: null, file: null, base: null, dirty: false });
     byId("teamDialog").hidden = true;
     byId("historyBox").hidden = true;
@@ -624,9 +643,9 @@ mostrar();
     renderFiles();
     changed();
   });
-  byId("newProjectButton").addEventListener("click", () => {
+  for (const id of ["newProjectButton", "newTop"]) byId(id).addEventListener("click", () => {
     const name = prompt("Nombre del proyecto", "Mi sitio nuevo")?.trim().slice(0, 80);
-    if (name) createProject(name);
+    if (name) { show("studio"); createProject(name); }
   });
   byId("deleteProjectButton").addEventListener("click", deleteProject);
   byId("newFileButton").addEventListener("click", newFile);
@@ -646,14 +665,14 @@ mostrar();
   });
   byId("teamButton").addEventListener("click", showTeam);
   byId("teamPill").addEventListener("click", showTeam);
-  for (const id of ["collabButton", "topTeam", "panelCollab"]) byId(id).addEventListener("click", collaborate);
+  byId("panelCollab").addEventListener("click", collaborate);
   byId("makeTeamButton").addEventListener("click", async () => {
     const { project } = state;
     byId("teamDialog").hidden = true;
     await createProject((project.name + " (Team)").slice(0, 80), { team: true, files: { ...project.files }, main: mainFile() });
     if (state.project?.is_team) showTeam();
   });
-  byId("topRun").addEventListener("click", () => { if (state.project) preview(); });
+  byId("topRun").addEventListener("click", preview);
   byId("menuButton").addEventListener("click", () => menu(!document.body.classList.contains("nav-open")));
   byId("explorerToggle").addEventListener("click", () => explorer(!byId("explorer").classList.contains("is-open")));
   byId("userButton").addEventListener("click", () => show("account"));
@@ -669,7 +688,7 @@ mostrar();
   byId("teamForm").addEventListener("submit", invite);
   byId("leaveTeamButton").addEventListener("click", leaveTeam);
   byId("closeTeamButton").addEventListener("click", () => { byId("teamDialog").hidden = true; });
-  for (const [box, name] of [["wrapCheck", "wrap"], ["numbersCheck", "numbers"], ["fullscreenCheck", "fullscreen"]]) {
+  for (const [box, name] of [["wrapCheck", "wrap"], ["numbersCheck", "numbers"], ["fullscreenCheck", "fullscreen"], ["glowCheck", "glow"]]) {
     byId(box).addEventListener("change", (event) => { prefs.set(name, event.target.checked ? "1" : "0"); applySettings(); });
   }
   byId("clearDataButton").addEventListener("click", () => {
@@ -695,9 +714,9 @@ mostrar();
     const dialog = document.querySelector(".overlay:not([hidden])");
     if (dialog) { dialog.hidden = true; return true; }
     if (document.body.classList.contains("nav-open") || byId("explorer").classList.contains("is-open")) { menu(false); return true; }
-    if (state.user && document.body.dataset.view !== "store") { show("store"); return true; }
+    if (state.user && document.body.dataset.view !== "inicio") { show("inicio"); return true; }
     return false;
   });
 
-  window.IceCode = { mount, unmount, flushSave: save, show, openById, get client() { return state.client; }, get user() { return state.user; } };
+  window.IceCode = { mount, unmount, flushSave: save, show, openById, openTeam, get client() { return state.client; }, get user() { return state.user; } };
 })();

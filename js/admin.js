@@ -42,6 +42,18 @@
     log: (rows) => rows.map((row) => card(`admin${row.slot} · ${row.action}`, `${row.target} · ${new Date(row.created_at).toLocaleString("es")}`)),
   };
 
+  // Los totales son un extra: si fallan, el panel sigue funcionando.
+  async function stats() {
+    const owner = client;
+    const total = await api({ action: "stats" }).catch(() => null);
+    if (client !== owner) return;
+    byId("adminStats").replaceChildren(...(total ? [["Cuentas", total.users], ["Suspendidas", total.suspended], ["Publicaciones", total.items], ["Retiradas", total.hidden]] : []).map(([label, value]) => {
+      const box = node("div", "stat");
+      box.append(node("small", "", label), node("strong", "", String(value)));
+      return box;
+    }));
+  }
+
   async function load() {
     const current = ++run;
     const shown = tab;
@@ -49,6 +61,7 @@
     byId("adminSearch").hidden = shown === "log";
     byId("adminList").replaceChildren();
     say("Cargando…");
+    stats();
     try {
       const rows = await api({ action: shown, query: byId("adminSearchInput").value });
       if (current !== run) return;
@@ -77,6 +90,7 @@
       byId("adminNav").hidden = true;
       byId("emailForm").hidden = byId("passwordForm").hidden = false;
       byId("adminList").replaceChildren();
+      byId("adminStats").replaceChildren();
       byId("adminSearch").reset();
       say("");
     }

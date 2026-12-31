@@ -1,33 +1,55 @@
 # IceGloo
 
-IceGloo es un espacio adaptable para iniciar sesión, organizar proyectos y crear sitios con Ice Code. Incluye acceso con correo y contraseña o Google OAuth, registro, verificación por correo, recuperación de contraseña y cierre de sesión.
+Un espacio para crear páginas y juegos, trabajar en equipo (también con tus IA) y publicarlos en una Store. Funciona en la web, en Windows y en Android con el mismo código.
 
-El botón **Continuar con Google** inicia OAuth con Supabase Auth. Para habilitarlo, configura Google en **Authentication → Sign In / Providers** de Supabase y permite la URL de IceGloo en **Authentication → URL Configuration → Redirect URLs**.
+- **Web:** <https://luisjadiel446-pk.github.io/icegGoo/>, servida por GitHub Pages desde `main`.
+- **Windows:** `IceGloo-Setup.exe`. Instala por usuario, sin pedir administrador.
+- **Android:** `IceGloo.apk`.
 
-Ice Code permite editar HTML, CSS y JavaScript, buscar texto dentro de los proyectos, copiar código, ver una vista previa aislada, crear proyectos y archivos, y guardar los cambios automáticamente en IceGloo Cloud. Cada proyecto queda protegido por políticas RLS para que la cuenta solo pueda leer y modificar sus propios archivos. La compilación Android y la publicación web se añadirán en una fase posterior.
+## Dónde está cada cosa
 
-El repositorio principal es [`misterborder56-oss/IceGloo`](https://github.com/misterborder56-oss/IceGloo) y la web se publica desde `main` en GitHub Pages.
+| Carpeta | Qué contiene |
+| --- | --- |
+| `index.html` | Todas las pantallas. `oauth.html` es el permiso para conectar una IA y `runner.html` el visor aislado. |
+| `css/base.css` | Colores y piezas comunes. **Para cambiar el aspecto, empieza por sus variables.** |
+| `css/acceso.css`, `css/app.css` | Portada y acceso; aplicación. |
+| `js/ui.js` | Utilidades que usan las demás secciones. |
+| `js/plataforma.js` | Lo que cambia entre web, Windows y Android. |
+| `js/app.js` | Inicio de sesión. |
+| `js/ice-code.js`, `js/vivo.js` | Studio, navegación y vista previa en vivo. |
+| `js/paginas.js` | Inicio, Colaborar, Analíticas e Historial. |
+| `js/store.js`, `grupos.js`, `mcp.js`, `conectores.js`, `termux.js`, `secciones.js`, `apk.js`, `admin.js` | Una sección cada uno. |
+| `android/` | App de Android (`com.icegloo.app`). |
+| `windows/` | App de Windows (WebView2) y su instalador. |
+| `cli/` | Herramienta de terminal `icegloo`. |
+| `supabase/` | Migraciones de la base de datos y funciones del servidor. |
+| `tests/` | Pruebas de la web, la terminal, la base de datos y las dos apps. |
 
-## Configuración de Supabase
+## Trabajar en local
 
-La app utiliza la URL del proyecto y su clave **publishable** desde `config.js`. La clave publishable está hecha para aplicaciones de navegador. No añadas una clave `service_role` ni una clave secreta a archivos cliente.
+```sh
+npm start          # abre http://localhost:4173
+npm test           # web y terminal
+npm run test:db    # migraciones y permisos en un Postgres vacío
+npm run sync:www   # copia la web a las dos apps
+```
 
-En Supabase Dashboard, agrega la URL publicada de IceGloo a **Authentication → URL Configuration → Redirect URLs**. Mantén activada la confirmación de correo para las altas. Los enlaces de verificación y recuperación regresan a la página actual de IceGloo. Supabase Auth gestiona el hash de contraseñas, los correos, la renovación de tokens y los límites de solicitudes del servidor; IceGloo no crea una tabla de contraseñas.
+No hay paso de compilación: se edita y se recarga. Si añades un archivo a la web, ponlo también en `index.html` y en `sw.js`; las pruebas avisan si falta.
 
-## Vista local
+## Publicar una versión
 
-Sirve esta carpeta por HTTP, por ejemplo con `python -m http.server 4173`, y abre `http://localhost:4173`. Para usar autenticación local, añade esa URL a las URLs permitidas de redirección en Supabase.
+1. Cambia `version` en `package.json` y ejecuta `npm run version:sync`.
+2. Añade la novedad arriba en `NEWS` (`js/secciones.js`).
+3. Sube los cambios a `main`.
 
-## Sesiones
+GitHub compila y prueba las dos apps en Windows y Android. Si la firma está configurada, crea la versión con los dos instaladores, y las apps instaladas avisan de la actualización.
 
-Las sesiones usan el cliente de Supabase Auth para navegador. Por defecto, la sesión dura en la pestaña actual; al marcar **Mantener sesión en este dispositivo**, se conserva entre reinicios del navegador. La app nunca guarda la contraseña. Para proteger rutas del lado servidor con cookies HttpOnly, añade un runtime de servidor y usa `@supabase/ssr` antes de exponer datos protegidos.
+### Firma de Android
 
-## Archivos principales
+Android solo actualiza una app si la versión nueva lleva la misma firma. En **Settings → Secrets and variables → Actions** del repositorio hacen falta `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD`. Guarda una copia de la clave: si se pierde, no se podrá actualizar la app instalada. Nunca la subas al repositorio.
 
-- `index.html`, `styles.css` y `app.js`: interfaz IceGloo y flujos de autenticación.
-- `config.js`: URL del proyecto Supabase y clave publishable.
-- `assets/icegloo-icon-192.png` y `assets/icegloo-icon-512.png`: iconos recortados desde la imagen que enviaste.
-- `assets/icon.png`: icono fuente para Capacitor.
-- `sw.js`: caché solo para los archivos estáticos; las solicitudes a Supabase usan la red.
-- `scripts/copy-www.mjs`: sincroniza los archivos de la web con `www/` para Capacitor.
+## Base de datos
 
+Cada cambio va en un archivo nuevo de `supabase/migrations/`; los ya aplicados no se editan. Las tablas llevan RLS: cada persona solo alcanza lo suyo y lo que comparten con ella. `js/config.js` lleva la clave *publishable*, que es pública. Las claves `service_role` nunca van en la web ni en las apps.
+
+En Supabase → Authentication → URL Configuration debe estar permitida la dirección de la web. Las apps entran con Google por esa misma página, que las vuelve a abrir con `icegloo://login`.

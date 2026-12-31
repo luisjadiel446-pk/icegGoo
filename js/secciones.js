@@ -5,6 +5,7 @@
 
   // Al publicar cambios se añade una versión arriba.
   const NEWS = [
+    ["2.0", "31 dic 2026", ["Diseño nuevo en toda la aplicación.", "Apps para Windows y Android.", "Pantallas de Inicio, Colaborar, Analíticas e Historial.", "Vista previa en vivo en Studio.", "Aprueba los comandos de tus IA desde la app (icegloo terminal --web).", "Si falla la conexión, Studio reintenta guardar."]],
     ["1.2", "30 dic 2026", ["Crea un APK de tu proyecto desde Studio (2 cada 3 días)."]],
     ["1.1", "30 dic 2026", ["La terminal ya no aísla por defecto (se activa con --aislar).", "Las IA pueden dejar servidores encendidos y apagarlos, con tu permiso.", "Sin límite de 2 minutos."]],
     ["1.0", "30 dic 2026", ["Cuentas de administración protegidas."]],

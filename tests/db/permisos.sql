@@ -34,4 +34,23 @@ SELECT pg_temp.falla($$SELECT * FROM public.ice_code_projects$$);
 SET ROLE service_role;
 INSERT INTO public.store_items (owner_id, title, category, files) VALUES ('00000000-0000-0000-0000-00000000000b', 'Servidor', 'apk', '[{"name":"a.apk","path":"00000000-0000-0000-0000-00000000000b/x/0.apk"}]');
 RESET ROLE;
+
+-- Solo el dueño aprueba sus comandos, una vez y mientras sigan pendientes.
+INSERT INTO public.ice_code_projects (id, owner_id, name, files) VALUES ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-00000000000a', 'P', '{}');
+INSERT INTO public.terminal_commands (user_id, project_id, author_name, command, created_at) VALUES
+    ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000c1', 'IA', 'ls', now()),
+    ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000c1', 'IA', 'viejo', now() - interval '11 minutes');
+SET ROLE authenticated;
+SET request.uid = '00000000-0000-0000-0000-00000000000b';
+DO $$ BEGIN IF public.terminal_decide(1, true) THEN RAISE EXCEPTION 'Aprobó un comando ajeno'; END IF; END $$;
+DO $$ BEGIN IF EXISTS (SELECT 1 FROM public.store_daily()) THEN RAISE EXCEPTION 'Vio usos ajenos'; END IF; END $$;
+SET request.uid = '00000000-0000-0000-0000-00000000000a';
+SELECT pg_temp.falla($$UPDATE public.terminal_commands SET decision = 'aprobado'$$);
+DO $$ BEGIN
+    IF public.terminal_decide(2, true) THEN RAISE EXCEPTION 'Aprobó un comando caducado'; END IF;
+    IF NOT public.terminal_decide(1, false) THEN RAISE EXCEPTION 'No pudo decidir'; END IF;
+    IF public.terminal_decide(1, true) THEN RAISE EXCEPTION 'Cambió una decisión tomada'; END IF;
+    IF (SELECT sum(uses) FROM public.store_daily()) <> 1 THEN RAISE EXCEPTION 'Usos por día incorrectos'; END IF;
+END $$;
+RESET ROLE;
 \echo Permisos correctos

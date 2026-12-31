@@ -13,6 +13,9 @@
     byId("groupStatus").classList.toggle("error", error);
   };
 
+  // En pantallas anchas la lista y el grupo abierto se ven a la vez.
+  const wide = window.matchMedia("(min-width: 1000px)");
+
   // Ejecuta una consulta y avisa si falla.
   async function attempt(query, message) {
     const { data, error } = await query;
@@ -20,7 +23,8 @@
     return data ?? [];
   }
 
-  async function home() {
+  // Muestra la lista y, si se pide (o hay sitio), abre un grupo.
+  async function home(wanted) {
     const run = ++generation;
     current = null;
     byId("groupHome").hidden = false;
@@ -31,13 +35,14 @@
     const status = new Map(mine.map((row) => [row.group_id, row.status]));
     byId("groupList").replaceChildren(...(groups.length ? groups.map((group) => {
       const card = node("article", "store-card");
+      card.dataset.group = group.id;
       const invited = status.get(group.id) === "invited";
       card.append(node("h3", "", group.name), node("p", "", group.description));
       const row = node("div", "row");
       if (invited) {
         card.prepend(node("span", "tag", "Invitación"));
         row.append(button("Aceptar", "btn btn--main", async () => {
-          if (await attempt(client().from("ice_group_members").update({ status: "active" }).eq("group_id", group.id).eq("user_id", me()), "No se pudo aceptar.")) open(group);
+          if (await attempt(client().from("ice_group_members").update({ status: "active" }).eq("group_id", group.id).eq("user_id", me()), "No se pudo aceptar.")) home(group.id);
         }), button("Rechazar", "btn btn--danger", async () => {
           await attempt(client().from("ice_group_members").delete().eq("group_id", group.id).eq("user_id", me()), "No se pudo rechazar.");
           home();
@@ -46,12 +51,16 @@
       card.append(row);
       return card;
     }) : [node("p", "muted", "Todavía no estás en ningún grupo.")]));
+    const joined = groups.filter((group) => status.get(group.id) === "active");
+    const pick = joined.find((group) => group.id === wanted) ?? (wide.matches ? joined[0] : null);
+    if (pick) open(pick);
   }
 
   function open(group) {
     current = group;
     say("");
-    byId("groupHome").hidden = true;
+    byId("groupHome").hidden = !wide.matches;
+    for (const card of byId("groupList").children) card.classList.toggle("is-open", card.dataset.group === group.id);
     byId("groupDetail").hidden = false;
     byId("groupTitle").textContent = group.name;
     byId("groupAbout").textContent = group.description;
@@ -134,7 +143,7 @@
     const data = await attempt(client().from("ice_groups").insert({ name, description: byId("groupDescription").value.trim() }).select("id, name, description, owner_id").single(), "No se pudo crear el grupo.");
     if (!data) return;
     byId("groupForm").reset();
-    open(data);
+    home(data.id);
   });
   byId("groupInvite").addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -173,6 +182,8 @@
     home();
   });
   byId("groupBack").addEventListener("click", () => { listen(false); say(""); home(); });
+
+  wide.addEventListener("change", () => { if (current) byId("groupHome").hidden = !wide.matches; });
 
   window.IceGroups = {
     show(view) {

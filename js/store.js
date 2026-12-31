@@ -3,10 +3,11 @@
   "use strict";
   const { byId, node: element, button } = window.IceUI;
   const LABELS = { web: "Página", juego: "Juego", apk: "APK" };
+  const SECTIONS = { web: "Páginas", juego: "Juegos", apk: "APK" };
   let items = [];
   let draft = null;
-  let tab = "web";
-  try { tab = localStorage.getItem("icegloo-store-tab") || "web"; } catch {}
+  let tab = "all";
+  try { tab = localStorage.getItem("icegloo-store-tab") || "all"; } catch {}
 
   const client = () => window.iceClient;
   const fileUrl = (path) => client().storage.from("store").getPublicUrl(path).data.publicUrl;
@@ -24,36 +25,41 @@
     const query = byId("storeSearch").value.trim().toLowerCase();
     const me = window.IceCode?.user?.id;
     const shown = items.filter((item) =>
-      (tab === "mine" ? item.owner_id === me : item.category === tab) &&
+      (tab === "all" || (tab === "mine" ? item.owner_id === me : item.category === tab)) &&
       (item.title + " " + item.description).toLowerCase().includes(query));
     for (const chip of byId("storeTabs").children) chip.classList.toggle("is-active", chip.dataset.tab === tab);
-    byId("uploadApkButton").hidden = tab !== "apk" && tab !== "mine";
     byId("storeStatus").textContent = shown.length ? "" : "Aún no hay publicaciones aquí.";
-    byId("storeList").replaceChildren(...shown.map((item) => {
-      const card = element("article", "store-card");
-      if (item.images?.[0]) {
-        const icon = element("img", "app-icon");
-        icon.alt = "";
-        icon.src = fileUrl(item.images[0]);
-        card.append(icon);
-      }
-      card.append(element("span", "tag", LABELS[item.category] || item.category), element("h3", "", item.title));
-      if (item.version) card.append(element("small", "", "Versión " + item.version + " · "));
-      if (item.description) card.append(element("p", "", item.description));
-      card.append(element("small", "", `★ ${item.rating} (${item.votes}) · ${item.downloads} usos`));
-      const actions = element("div", "row");
-      actions.append(button(item.category === "apk" ? "Descargar" : "Abrir", "btn btn--main", () => use(item)));
-      if (item.category !== "apk") actions.append(button("Compartir", "btn", () => share(item)));
-      const stars = element("select", "input");
-      stars.setAttribute("aria-label", "Calificar " + item.title);
-      stars.add(new Option("Calificar", ""));
-      for (let n = 5; n >= 1; n -= 1) stars.add(new Option("★".repeat(n), n));
-      stars.addEventListener("change", () => rate(item, Number(stars.value)));
-      actions.append(stars);
-      if (item.owner_id === me) actions.append(button("Despublicar", "btn btn--danger", () => unpublish(item)));
-      card.append(actions);
-      return card;
-    }));
+    // En «Todos», cada apartado lleva su título.
+    const groups = tab === "all" ? Object.keys(SECTIONS).map((category) => [SECTIONS[category], shown.filter((item) => item.category === category)]) : [["", shown]];
+    byId("storeList").replaceChildren(...groups.flatMap(([title, list]) => list.length ? [...(title ? [element("h3", "store-section", title)] : []), ...list.map(storeCard)] : []));
+  }
+
+  function storeCard(item) {
+    const me = window.IceCode?.user?.id;
+    const card = element("article", "store-card");
+    const picture = item.images?.[0];
+    const icon = element(picture ? "img" : "span", "app-icon", picture ? undefined : item.title.trim()[0]?.toUpperCase());
+    if (picture) { icon.alt = ""; icon.src = fileUrl(picture); }
+    const name = element("div");
+    name.append(element("span", "tag", LABELS[item.category] || item.category), element("h3", "", item.title));
+    const top = element("div", "card-top");
+    top.append(icon, name);
+    card.append(top);
+    if (item.version) card.append(element("small", "", "Versión " + item.version + " · "));
+    if (item.description) card.append(element("p", "", item.description));
+    card.append(element("small", "", `★ ${item.rating} (${item.votes}) · ${item.downloads} usos`));
+    const actions = element("div", "row");
+    actions.append(button(item.category === "apk" ? "Descargar" : "Abrir", "btn btn--main", () => use(item)));
+    if (item.category !== "apk") actions.append(button("Compartir", "btn", () => share(item)));
+    const stars = element("select", "input");
+    stars.setAttribute("aria-label", "Calificar " + item.title);
+    stars.add(new Option("Calificar", ""));
+    for (let n = 5; n >= 1; n -= 1) stars.add(new Option("★".repeat(n), n));
+    stars.addEventListener("change", () => rate(item, Number(stars.value)));
+    actions.append(stars);
+    if (item.owner_id === me) actions.append(button("Despublicar", "btn btn--danger", () => unpublish(item)));
+    card.append(actions);
+    return card;
   }
 
   async function rate(item, stars) {

@@ -101,7 +101,7 @@
       ["Inicia sesión:", "icegloo login"],
       [name ? "Descarga tu proyecto:" : "Elige arriba del chat el «Proyecto de la IA» y descárgalo:", "icegloo clone " + (name ? quote(name) : "NOMBRE")],
       [folder ? "Entra en la carpeta que se creó:" : "Entra en la carpeta que se creó (mira su nombre con ls):", "cd " + (folder ? quote(folder) : "CARPETA")],
-      ["Déjala abierta. Escribe s para aprobar cada comando:", "icegloo terminal"],
+      ["Déjala abierta. Aprueba cada comando con s, o desde esta pantalla:", "icegloo terminal --web"],
       ["Opcional, para que las IA solo vean el proyecto:", "pkg install proot-distro && proot-distro install debian && icegloo terminal --aislar"],
     ]));
   }
@@ -120,6 +120,26 @@
     gemini: "https://aistudio.google.com/apikey", openai: "https://platform.openai.com/api-keys",
     anthropic: "https://console.anthropic.com/settings/keys", openrouter: "https://openrouter.ai/keys", groq: "https://console.groq.com/keys",
   };
+  const PROVIDERS = [["anthropic", "Anthropic"], ["openai", "OpenAI"], ["gemini", "Gemini"], ["openrouter", "OpenRouter"], ["groq", "Groq"]];
+  // Tarjetas de proveedores: dicen cuáles tienes y llevan al formulario ya elegido.
+  function providers(connected = []) {
+    byId("providers").replaceChildren(...PROVIDERS.map(([id, name]) => {
+      const card = node("button", "provider");
+      card.type = "button";
+      const on = connected.includes(id);
+      const state = node("small", "", on ? "● Conectada" : "Añadir clave →");
+      if (on) state.dataset.on = "";
+      card.append(avatar(name), node("strong", "", name), state);
+      card.addEventListener("click", () => {
+        byId("agentProvider").value = id;
+        byId("agentProvider").dispatchEvent(new Event("change"));
+        byId("agentBox").scrollIntoView({ behavior: "smooth", block: "center" });
+        byId("agentKey").focus({ preventScroll: true });
+      });
+      return card;
+    }));
+  }
+  providers();
   const keyLink = () => { byId("agentKeyLink").href = KEYS[byId("agentProvider").value]; };
   byId("agentProvider").addEventListener("change", keyLink);
 
@@ -131,5 +151,5 @@
   }
   reset();
 
-  window.IceGuides = { avatar, project: terminal, reset };
+  window.IceGuides = { avatar, providers, project: terminal, reset };
 })();

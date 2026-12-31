@@ -32,6 +32,7 @@ const HELP = `IceGloo en la terminal
   icegloo chat                 Lee el chat del equipo
   icegloo send <mensaje>       Escribe en el chat del equipo
   icegloo terminal             Deja que tus IA pidan comandos (apruebas cada uno)
+      --web                    También puedes aprobar desde la app de IceGloo (sección Termux)
       --aislar                 Opcional: los comandos solo ven la carpeta del proyecto
                                (sin esto, un comando aprobado puede hacer lo mismo que tú)`;
 
@@ -467,6 +468,7 @@ async function checkIsolation(root) {
 
 async function terminal(args) {
   const isolated = args.includes("--aislar");
+  const web = args.includes("--web");
   const found = await findRoot();
   const root = await realpath(found.dir);
   const project_id = found.meta.project_id;
@@ -487,11 +489,22 @@ async function terminal(args) {
   const quit = () => { stopAll(); rm(path.join(root, SCRIPT), { force: true }).finally(() => process.exit(130)); };
   reader.on("SIGINT", quit);
   for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) process.once(signal, quit);
-  const approve = () => new Promise((resolve) => {
+  // Vale la primera respuesta: la del teclado o, con --web, la de la app.
+  const approve = (id) => new Promise((resolve) => {
     if (closed) return resolve(false);
-    const no = () => resolve(false);
+    const keyboard = new AbortController();
+    let timer = null;
+    const done = (ok) => { clearTimeout(timer); reader.off("close", no); keyboard.abort(); resolve(ok); };
+    const no = () => done(false);
     reader.once("close", no);
-    reader.question("¿Ejecutar? (s/N) ", (answer) => { reader.off("close", no); resolve(/^s(i|í)?$/i.test(answer.trim())); });
+    reader.question(web ? "¿Ejecutar? (s/N, o decide en la app) " : "¿Ejecutar? (s/N) ", { signal: keyboard.signal }, (answer) => done(/^s(i|í)?$/i.test(answer.trim())));
+    const check = async () => {
+      const found = (await poll().catch(() => null))?.find((item) => item.id === id);
+      if (keyboard.signal.aborted) return;
+      if (found?.decision) { say(found.decision === "aprobado" ? "\nAprobado desde la app." : "\nRechazado desde la app."); done(found.decision === "aprobado"); return; }
+      timer = setTimeout(check, Number(process.env.ICEGLOO_POLL) || 4000);
+    };
+    if (web) check();
   });
   const poll = () => tool("terminal_poll", { project_id, isolated });
   const finish = (command_id, status, extra = {}) => tool("terminal_finish", { project_id, command_id, status, ...extra });
@@ -509,7 +522,7 @@ async function terminal(args) {
         busy = true;
         console.log(`\n${clean(item.author_name)} pide ejecutar:\n` + visible(item.command).split("\n").map((line) => "  | " + line).join("\n"));
         try {
-          if (!await approve()) {
+          if (!await approve(item.id)) {
             await finish(item.id, "rechazado");
             say("Rechazado.");
           } else {

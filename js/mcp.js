@@ -112,6 +112,7 @@
     if (tokens.error || agents.error || saved.error) throw tokens.error || agents.error || saved.error;
     const info = new Map(tokens.data.map((token) => [token.client_id, { fallback: token.client_name }]));
     for (const agent of agents.data) info.set(agent.client_id, { agent });
+    window.IceGuides.providers(agents.data.map((agent) => agent.provider));
     // En un proyecto nuevo para la IA conserva el nombre que tenía en otro.
     const members = [...info].map(([id, extra]) => {
       const rows = saved.data.filter((row) => row.client_id === id);

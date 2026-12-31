@@ -129,6 +129,13 @@ export async function run(db: any, jwt: string, body: any, now = Math.floor(Date
       must(await db.from("ice_profiles").update({ username: "user_" + user.id.replaceAll("-", "").slice(0, 12), avatar: null }).eq("user_id", user.id));
       return { ok: true };
     }
+    case "stats": {
+      const [users, items] = [await allUsers(db), must<any[]>(await db.from("store_items").select("hidden").limit(5000))];
+      return {
+        users: users.length, suspended: users.filter((user) => user.banned_until && Date.parse(user.banned_until) / 1000 > now).length,
+        items: items.length, hidden: items.filter((row) => row.hidden).length,
+      };
+    }
     case "log":
       return must(await db.from("ice_admin_log").select("slot, action, target, created_at").order("id", { ascending: false }).limit(100));
     default:
