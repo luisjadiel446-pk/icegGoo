@@ -33,5 +33,11 @@ with sync_playwright() as p:
             print("ok apertura", run)
             browser.close()
         finally:
-            subprocess.run(["taskkill", "/F", "/T", "/PID", str(app.pid)], capture_output=True)
-            time.sleep(3)
+            # Cerrar como el usuario (sin /F) para que WebView2 guarde localStorage.
+            subprocess.run(["taskkill", "/PID", str(app.pid)], capture_output=True)
+            try:
+                app.wait(30)
+            except subprocess.TimeoutExpired:
+                subprocess.run(["taskkill", "/F", "/T", "/PID", str(app.pid)], capture_output=True)
+                sys.exit("La ventana no se cerró")
+            time.sleep(5)
