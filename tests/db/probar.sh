@@ -16,7 +16,7 @@ createdb -T "$BASE" "${BASE}_b"
 psql -qX -v ON_ERROR_STOP=1 -o /dev/null -f tests/db/permisos.sql
 export PGDATABASE="${BASE}_b"
 # Lo de «pendiente» se prueba pero todavía no está en producción.
-for prueba in tests/db/perfil.sql tests/db/roles_revision.sql supabase/pendiente/exigir_dos_pasos.sql tests/db/dos_pasos.sql; do
+for prueba in tests/db/perfil.sql tests/db/roles_revision.sql tests/db/extensiones.sql supabase/pendiente/exigir_dos_pasos.sql tests/db/dos_pasos.sql; do
   psql -qX -v ON_ERROR_STOP=1 -o /dev/null -f "$prueba"
 done
 echo "Base de datos: bien"

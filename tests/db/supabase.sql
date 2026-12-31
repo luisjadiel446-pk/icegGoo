@@ -18,5 +18,6 @@ GRANT SELECT, INSERT, DELETE ON storage.objects TO authenticated;
 ALTER TABLE storage.objects ADD COLUMN metadata jsonb;
 CREATE TABLE auth.sessions (id uuid, user_id uuid, created_at timestamptz, refreshed_at timestamp, user_agent text, not_after timestamptz);
 CREATE TABLE auth.mfa_factors (user_id uuid, status text);
-CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS $$ SELECT jsonb_build_object('session_id', current_setting('request.sid', true), 'aal', current_setting('request.aal', true)) $$;
+CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS $$ SELECT jsonb_build_object('session_id', current_setting('request.sid', true), 'aal', current_setting('request.aal', true),
+    'amr', jsonb_build_array(jsonb_build_object('method', 'password', 'timestamp', extract(epoch FROM now()) - coalesce(nullif(current_setting('request.login', true), ''), '0')::int))) $$;
 CREATE PUBLICATION supabase_realtime;
