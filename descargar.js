@@ -2,14 +2,17 @@
 (async () => {
   "use strict";
   try {
-    const respuesta = await fetch("https://api.github.com/repos/luisjadiel446-pk/IceGloo-App/releases/latest");
+    const respuesta = await fetch("https://api.github.com/repos/luisjadiel446-pk/IceGloo-App/releases?per_page=20");
     if (!respuesta.ok) return;
-    const version = await respuesta.json();
+    const versiones = (await respuesta.json()).filter((una) => !una.draft);
+    const version = versiones[0];
     const fecha = new Date(version.published_at).toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric" });
     document.getElementById("version").textContent = `${version.name}, del ${fecha}`;
     for (const fin of [".apk", ".ipa", ".exe", ".dmg"]) {
-      const archivo = version.assets.find((uno) => uno.name.endsWith(fin));
+      // No todas las versiones salen para todo: cada botón da la última que tenga su archivo.
+      const archivo = versiones.flatMap((una) => una.assets).find((uno) => uno.name.endsWith(fin));
       if (!archivo) continue;
+      document.querySelector(`.boton[href$="${fin}"]`).href = archivo.browser_download_url;
       document.querySelector(`[data-peso="${fin}"]`).textContent = Math.max(1, Math.round(archivo.size / 1e6)) + " MB";
       if (archivo.digest?.startsWith("sha256:")) document.querySelector(`[data-huella="${fin}"]`).textContent = archivo.digest.slice(7);
     }
