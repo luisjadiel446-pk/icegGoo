@@ -88,6 +88,11 @@ test("el código de Google vuelve a la app y no se queda en la dirección", asyn
   assert.equal(p.pagina.url(), base); assert.deepEqual(p.apps, ["icegloo://login?code=abc-123_XYZ"]); assert.equal(p.llamadas.length, 0);
 });
 
+test("si falla Google se dice cómo entrar", async () => {
+  const p = await abrir("?error=server_error&error_code=unexpected_failure");
+  await p.titulo("El acceso con Google no funciona ahora"); assert.deepEqual(p.apps, []);
+});
+
 test("un acceso cancelado o un código raro no abren la app solos", async () => {
   for (const enlace of ["?error=access_denied&error_description=x", "?code=%3Cscript%3E", "?code=corto"]) {
     const p = await abrir(enlace);

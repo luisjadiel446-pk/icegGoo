@@ -215,6 +215,7 @@
       if (trozo.has("message")) return decir("Falta un paso", "Abre también el enlace que enviamos a tu otro correo.");
       if (pendiente) { ver("cargando"); return volverDeGoogle(pendiente, codigo); }
       if (dato("error_code") === "otp_expired") return decir(...CADUCADO);
+      if (dato("error") === "server_error") return decir("El acceso con Google no funciona ahora", "Vuelve a IceGloo y entra con tu correo. Si nunca pusiste contraseña, créala con «¿La olvidaste?».", ["Volver a IceGloo", "icegloo://login?error=server_error"]);
       if (!/^[\w-]{8,256}$/.test(codigo ?? "")) return decir("No se completó el acceso", "Vuelve a IceGloo e inténtalo otra vez.", ["Volver a IceGloo", "icegloo://login?error=access_denied"]);
       // El código lo pidió una app y solo ella puede usarlo.
       $("volverEnlace").href = "icegloo://login?code=" + codigo;
