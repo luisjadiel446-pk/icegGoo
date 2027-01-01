@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#bfeafb">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Descarga IceGloo para Android y para Windows: crea páginas y juegos, trabaja con tus IA y publícalos en la Store.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="assets/icegloo-mark.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/letra/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="descargar.css">
+  <title>Descargar IceGloo</title>
+  <script defer src="descargar.js"></script>
+</head>
+<body>
+  <main>
+    <section class="aire" aria-labelledby="titulo">
+      <div class="ancho">
+        <h1 id="titulo">Descarga IceGloo</h1>
+        <p class="entrada">Crea páginas y juegos, trabaja en equipo con tus IA y publica en la Store. Gratis.</p>
+        <div class="version" id="android">
+          <h2>Para Android</h2>
+          <p>Ocupa <span data-peso=".apk">3 MB</span>. Android 8 o posterior.</p>
+          <a class="boton" href="https://github.com/luisjadiel446-pk/IceGloo-App/releases/latest/download/IceGloo.apk">Descargar para Android</a>
+          <a class="pasos" href="#instalar-android">Cómo instalarla</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="agua" aria-label="Versión para Windows">
+      <svg class="iceberg" viewBox="12 6 96 108" aria-hidden="true">
+        <g class="punta">
+          <path fill="#0284c7" d="M23 50 36 30l8 5L58 10l20 19 17 16-29 10Z"/><path fill="#67e8f9" d="m23 50 13-20 8 5-3 17Z"/><path fill="#22d3ee" d="m41 52 3-17 14-25 1 28 7 17Z"/><path fill="#0ea5e9" d="m58 10 20 19-19 9Z"/><path fill="#0284c7" d="m59 38 19-9 17 16-29 10Z"/>
+        </g>
+        <g class="fondo">
+          <path fill="#4c1d95" d="m16 59 50 6 37-12.5L86 81l-34 31-20-26Z"/><path fill="#a855f7" d="m16 59 50 6-7 26-27-5Z"/><path fill="#7e22ce" d="m66 65 37-12.5L86 81l-27 10Z"/><path fill="#6b21a8" d="m32 86 27 5-7 21Z"/><path fill="#5b21b6" d="m59 91 27-10-34 31Z"/>
+        </g>
+      </svg>
+      <div class="ancho">
+        <div class="version" id="windows">
+          <h2>Para Windows</h2>
+          <p>Ocupa <span data-peso=".exe">57 MB</span>. Windows 10 u 11 de 64 bits.</p>
+          <a class="boton" href="https://github.com/luisjadiel446-pk/IceGloo-App/releases/latest/download/IceGloo-Setup.exe">Descargar para Windows</a>
+          <a class="pasos" href="#instalar-windows">Cómo instalarla</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="dentro" aria-labelledby="dentro">
+      <div class="ancho">
+        <h2 id="dentro">La misma cuenta en el móvil y en el PC</h2>
+        <p class="entrada">Empieza un proyecto en uno y síguelo en el otro.</p>
+        <div class="capturas">
+          <img class="pc" src="assets/windows.webp" width="1264" height="811" loading="lazy" alt="Inicio de IceGloo en Windows, con los proyectos recientes y el menú de secciones">
+          <img class="movil" src="assets/android.webp" width="720" height="1560" loading="lazy" alt="Inicio de IceGloo en un móvil Android">
+        </div>
+      </div>
+    </section>
+
+    <section class="instalar" aria-labelledby="instalar">
+      <div class="ancho">
+        <h2 id="instalar">Cómo instalarla</h2>
+        <div class="guias">
+          <div id="instalar-android">
+            <h3>En Android</h3>
+            <ol>
+              <li>Abre <strong>IceGloo.apk</strong> desde las descargas.</li>
+              <li>Si Android lo pide, permite instalar apps desde tu navegador. Lo pide con toda app que no viene de Google Play.</li>
+              <li>Pulsa <strong>Instalar</strong> y abre «IceGloo Beta».</li>
+            </ol>
+          </div>
+          <div id="instalar-windows">
+            <h3>En Windows</h3>
+            <ol>
+              <li>Abre <strong>IceGloo-Setup.exe</strong>. No hace falta ser administrador.</li>
+              <li>Windows puede avisar de que no conoce al editor, porque el instalador no lleva firma de pago. Si lo bajaste de esta página, pulsa <strong>Más información</strong> y <strong>Ejecutar de todas formas</strong>.</li>
+              <li>Abre «IceGloo Beta» desde el menú Inicio.</li>
+            </ol>
+          </div>
+        </div>
+        <div class="notas">
+          <p>Es una versión beta: puede tener fallos. Para actualizar, descarga la nueva e instálala encima; tu cuenta y tus proyectos se quedan. No hay versión para iPhone ni Mac.</p>
+          <details>
+            <summary>Comprobar que los archivos son los originales</summary>
+            <p>Versión publicada: <span id="version">consulta la página de GitHub</span>. La huella SHA-256 de tu archivo tiene que ser igual a esta:</p>
+            <dl><dt>IceGloo.apk</dt><dd data-huella=".apk">Sin conexión con GitHub</dd><dt>IceGloo-Setup.exe</dt><dd data-huella=".exe">Sin conexión con GitHub</dd></dl>
+            <p><a href="https://github.com/luisjadiel446-pk/IceGloo-App/releases">Ver todas las versiones en GitHub</a></p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

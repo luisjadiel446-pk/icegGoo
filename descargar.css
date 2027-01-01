@@ -1,0 +1,60 @@
+/* La página es el iceberg del icono: la punta es la app de Android y lo que hay bajo el agua, la de Windows. */
+@font-face { font-family: Archivo; src: url(assets/letra/archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+:root {
+  --cielo: #bfeafb; --tinta: #06263b; --hondo: #2b0f63; --abismo: #190740; --nieve: #f4f0ff; --hielo: #67e8f9;
+  --iceberg: min(66vw, 300px);
+  font: 400 1.0625rem/1.55 Archivo, system-ui, sans-serif; scroll-behavior: smooth;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--nieve); background: var(--abismo); overflow-x: hidden; }
+.ancho { width: min(1120px, 100% - 40px); margin-inline: auto; }
+h1, h2, h3, p { margin: 0; text-wrap: pretty; }
+h1, h2 { font-stretch: 122%; font-weight: 800; line-height: 1.02; letter-spacing: -.025em; text-wrap: balance; }
+h1 { font-size: clamp(2.5rem, 7.2vw, 5.25rem); }
+h2 { font-size: clamp(1.75rem, 3.6vw, 2.75rem); }
+h3 { font-size: 1.25rem; font-weight: 700; }
+.entrada { max-width: 34em; margin-top: 16px; font-size: 1.1875rem; }
+
+.aire { color: var(--tinta); background: var(--cielo); padding: 48px 0 calc(var(--iceberg) * .53 + 28px); }
+.agua { position: relative; background: var(--hondo); padding: calc(var(--iceberg) * .6 + 28px) 0 72px; }
+.version { display: grid; justify-items: start; gap: 12px; }
+.aire .version { margin-top: 40px; }
+.boton { display: inline-flex; align-items: center; min-height: 56px; margin-top: 8px; padding: 12px 26px; border-radius: 6px; font-weight: 700; font-size: 1.125rem; text-decoration: none; }
+.aire .boton { color: #fff; background: var(--tinta); }
+.agua .boton { color: var(--tinta); background: var(--hielo); }
+.boton:hover { text-decoration: underline; text-underline-offset: 4px; }
+.pasos { padding: 10px 0; color: inherit; text-underline-offset: 4px; }
+
+/* El agua corta el dibujo justo entre la punta y el fondo. */
+.iceberg { position: absolute; top: 0; left: 50%; width: var(--iceberg); transform: translate(-50%, -47.2%); pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .iceberg g { animation: flota 1.1s cubic-bezier(.2, .8, .2, 1) backwards; }
+  .punta { --desde: 14px; } .fondo { --desde: -14px; }
+  @keyframes flota { from { transform: translateY(var(--desde)); } }
+}
+
+.dentro { padding: 88px 0; }
+.capturas { position: relative; margin-top: 44px; padding-bottom: 9%; }
+.capturas img { display: block; height: auto; }
+.pc { width: 90%; border-radius: 8px; outline: 1px solid #ffffff2e; }
+.movil { position: absolute; right: 0; bottom: 0; width: 21%; min-width: 96px; border-radius: 14px; outline: 4px solid var(--abismo); box-shadow: 0 0 0 5px #ffffff40; }
+
+.instalar { padding: 80px 0 96px; color: var(--tinta); background: #f3fbff; }
+.guias { display: grid; gap: 40px; margin-top: 36px; }
+.guias > div { scroll-margin-top: 24px; }
+ol { display: grid; gap: 14px; margin: 16px 0 0; padding-left: 1.4em; max-width: 32em; }
+li { padding-left: 6px; } li::marker { font-weight: 800; }
+.notas { display: grid; gap: 20px; max-width: 44em; margin-top: 48px; }
+summary { padding: 12px 0; font-weight: 700; cursor: pointer; }
+details p { margin-bottom: 12px; } details a { color: inherit; text-underline-offset: 4px; }
+dl { margin: 0 0 16px; } dt { font-weight: 700; } dd { margin: 0 0 12px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+
+@media (min-width: 820px) {
+  :root { --iceberg: min(42vw, 520px); }
+  .aire { padding: 72px 0 64px; } .agua { padding: 72px 0 calc(var(--iceberg) * .6 - 130px); min-height: calc(var(--iceberg) * .6 + 40px); }
+  .iceberg { left: auto; right: max(20px, calc(50% - 560px)); transform: translateY(-47.2%); }
+  .aire h1 { max-width: 9em; } .aire .entrada { max-width: 27em; }
+  .guias { grid-template-columns: 1fr 1fr; gap: 64px; }
+  .movil { border-radius: 24px; }
+}

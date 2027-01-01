@@ -9,7 +9,7 @@ import { after, before, test } from "node:test";
 import { chromium } from "playwright-core";
 
 const RAIZ = path.resolve(import.meta.dirname, "..");
-const TIPOS = { html: "text/html", js: "text/javascript", css: "text/css", svg: "image/svg+xml" };
+const TIPOS = { html: "text/html", js: "text/javascript", css: "text/css", svg: "image/svg+xml", webp: "image/webp", woff2: "font/woff2" };
 const NUBE = "https://uwqmmnlxapcxejtnnhzs.supabase.co";
 const ID = "11111111-1111-4111-8111-111111111111";
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
@@ -68,13 +68,17 @@ async function entrar({ pagina }, clave = "buena") {
   await pagina.getByRole("button", { name: "Entrar", exact: true }).click();
 }
 
-test("la portada ofrece las descargas publicadas, y lo dice si no hay", async () => {
-  const sin = await abrir("");
-  await sin.titulo(/Crea, comparte/); await sin.pagina.getByText("todavía no tiene descarga pública").waitFor();
-  const con = await abrir("", { versiones: [{ assets: [{ name: "IceGloo.apk", browser_download_url: "https://github.com/a.apk" }] }, { assets: [{ name: "IceGloo-Setup.exe", browser_download_url: "https://github.com/b.exe" }] }] });
-  assert.equal(await con.pagina.getByRole("link", { name: "Descargar para Android" }).getAttribute("href"), "https://github.com/a.apk");
-  assert.equal(await con.pagina.getByRole("link", { name: "Descargar para Windows" }).getAttribute("href"), "https://github.com/b.exe");
-  assert.deepEqual([...sin.fallos, ...con.fallos], []);
+const ULTIMA = { name: "IceGloo 9", published_at: "2027-01-01T12:00:00Z", assets: [{ name: "IceGloo.apk", size: 4_200_000, digest: "sha256:aaa" }, { name: "IceGloo-Setup.exe", size: 60_000_000, digest: "sha256:bbb" }] };
+test("la portada lleva a la descarga, con las dos versiones y sus datos", async () => {
+  const p = await abrir("", { versiones: ULTIMA }); await p.titulo("Descarga IceGloo"); assert.equal(p.pagina.url(), base + "descargar.html");
+  for (const [sistema, archivo] of [["Android", "IceGloo.apk"], ["Windows", "IceGloo-Setup.exe"]])
+    assert.equal(await p.pagina.getByRole("link", { name: "Descargar para " + sistema }).getAttribute("href"), "https://github.com/luisjadiel446-pk/IceGloo-App/releases/latest/download/" + archivo);
+  await p.pagina.getByText("60 MB").waitFor(); await p.pagina.getByText("Comprobar que").click(); await p.pagina.getByText("bbb").waitFor(); await p.pagina.getByText("IceGloo 9, del 1 de enero de 2027").waitFor();
+  for (const width of [320, 768, 1440]) { await p.pagina.setViewportSize({ width, height: 800 }); assert.ok(await p.pagina.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); }
+  assert.deepEqual(p.fallos, []);
+});
+test("sin datos de GitHub la descarga sigue funcionando", async () => {
+  const p = await abrir("descargar.html", { versiones: {} }); await p.titulo("Descarga IceGloo"); await p.pagina.getByText("3 MB").waitFor(); assert.deepEqual(p.fallos, []);
 });
 
 test("el código de Google vuelve a la app y no se queda en la dirección", async () => {
@@ -180,7 +184,7 @@ test("no funciona dentro de otra web", async () => {
 
 test("retira lo que la versión web dejó en el navegador", async () => {
   const contexto = await navegador.newContext(); const pagina = await contexto.newPage();
-  await pagina.goto(base);
+  await pagina.goto(base + "?request=x");
   await pagina.evaluate(async () => {
     localStorage.setItem("icegloo-auth-session", "{}"); localStorage.setItem("otra", "1");
     await caches.open("icegloo-shell-2.0.0"); await caches.open("de-otro"); await navigator.serviceWorker.register("./sw.js");
@@ -201,5 +205,5 @@ test("cabe en un móvil pequeño y todo se puede pulsar", async () => {
 });
 
 test("no hay claves secretas en el código público", async () => {
-  for (const archivo of ["pagina.js", "index.html", "oauth.js"]) assert.ok(!/sb_secret_|service_role["']?\s*[:=]\s*["']/.test(await readFile(path.join(RAIZ, archivo), "utf8")), archivo);
+  for (const archivo of ["pagina.js", "index.html", "oauth.js", "descargar.js"]) assert.ok(!/sb_secret_|service_role["']?\s*[:=]\s*["']/.test(await readFile(path.join(RAIZ, archivo), "utf8")), archivo);
 });

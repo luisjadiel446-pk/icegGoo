@@ -5,7 +5,6 @@
   // Clave pública («publishable»): los permisos los aplica la base de datos.
   const SERVIDOR = "https://uwqmmnlxapcxejtnnhzs.supabase.co";
   const CLAVE = "sb_publishable_4kSjmVRyLvesfJo_gkLVtQ_Dy0dbG72";
-  const VERSIONES = "https://api.github.com/repos/luisjadiel446-pk/IceGloo-App/releases?per_page=10";
   const AQUI = new URL("./", location.href).href;
   const PENDIENTE = "icegloo-permiso";
   const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -17,7 +16,8 @@
   function ver(pantalla) {
     for (const id of PANTALLAS) $(id).hidden = id !== pantalla;
     $(pantalla).querySelector("input:not([type=checkbox])")?.focus();
-    if (pantalla === "inicio" || pantalla === "ficha") ponerDescargas(); else $("descargas").hidden = $("sinDescarga").hidden = true;
+    $("descargar").hidden = pantalla !== "inicio" && pantalla !== "ficha";
+    $("descargar").classList.toggle("borde", pantalla === "ficha");
   }
   function decir(titulo, texto, enlace) {
     $("mensajeTitulo").textContent = titulo;
@@ -199,20 +199,6 @@
     } catch (error) { decir("No se pudo abrir", explicar(error)); }
   }
 
-  // ---- Descargas: la última versión publicada que traiga cada archivo ----
-  let descargas = null;
-  async function ponerDescargas() {
-    descargas ??= fetch(VERSIONES).then((respuesta) => respuesta.ok ? respuesta.json() : []).catch(() => []).then((versiones) => {
-      const archivos = versiones.flatMap((version) => version.assets);
-      return [["Android", ".apk"], ["Windows", ".exe"]].map(([sistema, fin]) => [sistema, archivos.find((a) => a.name.endsWith(fin))?.browser_download_url]).filter(([, url]) => url);
-    });
-    const lista = await descargas;
-    if ($("inicio").hidden && $("ficha").hidden) return;
-    $("descargas").replaceChildren(...lista.map(([sistema, url]) => Object.assign(document.createElement("a"), { className: $("inicio").hidden ? "boton borde" : "boton", href: url, textContent: "Descargar para " + sistema })));
-    $("descargas").hidden = !lista.length;
-    $("sinDescarga").hidden = lista.length > 0;
-  }
-
   // ---- Qué enlace se ha abierto ----
   function abrir() {
     // Nunca dentro de un marco: otra web podría hacerte pulsar «Permitir» sin verlo.
@@ -242,7 +228,9 @@
       return pedirEntrada();
     }
     if (UUID.test(ficha ?? "")) return ensenarFicha(ficha);
+    // Sin nada que resolver, la portada es la página de descarga.
     ver("inicio");
+    if (!location.hash) location.replace("descargar.html");
   }
   window.addEventListener("hashchange", abrir);
 

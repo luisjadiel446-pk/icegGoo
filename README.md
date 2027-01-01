@@ -7,6 +7,7 @@ IceGloo es una app para Android y Windows. El código de las apps está en [`Ice
 | Carpeta | Qué contiene |
 | --- | --- |
 | `index.html`, `pagina.js`, `pagina.css` | La página de enlaces. |
+| `descargar.html`, `.js`, `.css` | La página de descarga de las dos apps. |
 | `oauth.html` | Dirección a la que llegan las IA para pedir permiso; lleva a la página de enlaces. |
 | `sw.js` | Quita del navegador lo que dejó instalado la versión web. |
 | `cli/` | Herramienta de terminal `icegloo`. |
@@ -24,7 +25,9 @@ IceGloo es una app para Android y Windows. El código de las apps está en [`Ice
 | `#access_token=…&type=…` | Enlaces de los correos: confirmar la cuenta, cambiar de correo o de contraseña (con código si la cuenta tiene dos pasos). |
 | `oauth.html?request=…` | Permiso para que una IA use la cuenta. |
 | `#app=…` | Ficha compartida de la Store, que se abre en la app con `icegloo://app`. |
-| Nada | Portada, con la descarga de la última versión publicada en `IceGloo-App`. |
+| Nada | Lleva a `descargar.html`. |
+
+Las descargas salen de la última versión de `IceGloo-App`. Para publicar otra: Actions → «Publicar versión», con los números de las ejecuciones de Android y Windows ya probadas.
 
 No guarda sesiones: la que usa vive en memoria y se cierra al terminar. **La dirección no debe cambiar**: la usan las apps, Supabase (Authentication → URL Configuration), `mcp-oauth`, `admin` y los enlaces ya compartidos. El repositorio tiene que seguir siendo público y con GitHub Pages activo.
 
