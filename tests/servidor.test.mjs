@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { createServer, connect } from "node:net";
 import { handle, reserved, cleanName, TERMINAL, validRedirect } from "../supabase/functions/mcp-oauth/oauth.ts";
 import { isTerminal } from "../supabase/functions/mcp-bridge/bridge.ts";
-import { open, seal } from "../supabase/functions/team-ai/agents.ts";
+import { open, seal, wake } from "../supabase/functions/team-ai/agents.ts";
 import { checkUrl, inspect, pinned, privateAddress } from "../supabase/mcp/functions/mcp/client.ts";
 
 const registrar = async (client_name, redirect_uris, recent = { mine: 0, all: 0 }) => {
@@ -42,6 +42,23 @@ test("las claves de las IA: lo nuevo y lo cifrado antes", async () => {
   const nuevo = await seal("a", "clave-secreta"); assert.match(nuevo, /^v2\./);
   assert.equal(await open("a", nuevo), "clave-secreta"); assert.equal(await open("a", nuevo.slice(3)), "clave-secreta");
   await assert.rejects(open("b", nuevo));
+});
+
+test("una IA por API: pasa su clave a la nueva, aguanta una herramienta rota y explica una clave ilegible", async () => {
+  for (const [vieja, espera] of [["servidor", "hecho"], ["otra", /clave guardada/]]) {
+    const agente = { client_id: "ia", user_id: "u", provider: "gemini", model: "m", can_write: true, last_seen: 0, key_cipher: (await seal(vieja, "mi-clave")).slice(3) };
+    let vez = 0;
+    const miembros = [{ client_id: "ia", alias: "Tú", role: "", coordinator: false, project_id: "p" }], dichos = [], claves = [];
+    const filas = { team_agents: () => [agente], team_focus: () => ({ project_id: "p" }), team_members: () => miembros, terminal_commands: () => [], team_messages: () => dichos.length ? [] : [{ id: 1, author_client: null, author_name: "Tú", content: "hola" }], ice_code_projects: () => { if (vez) throw new Error("uuid no válido"); return { id: "p", name: "P" }; } };
+    const from = (tabla) => { let cambio = null, ultima = ""; const q = new Proxy({}, { get: (_, que) => {
+      if (que === "then") return (bien, mal) => { try { const d = cambio ? [agente] : filas[tabla] ? filas[tabla]() : ["select", "order"].includes(ultima) || /^(mcp_tokens|team_tasks|terminal_sessions)$/.test(tabla) ? [] : null; bien({ data: d, error: null, count: 0 }); } catch (e) { mal(e); } };
+      return (x) => { ultima = que; if (que === "update") { cambio = x; if (tabla === "team_agents") Object.assign(agente, x); } if (que === "insert") { cambio = x; dichos.push(x); } return q; };
+    } }); return q; };
+    const http = async (url, o) => { claves.push(JSON.stringify(o.headers)); vez += 1; return Response.json({ choices: [{ message: vez === 1 ? { role: "assistant", tool_calls: [{ id: "1", function: { name: "read_file", arguments: '{"project_id":"x","path":"a"}' } }] } : { content: "hecho" } }] }); };
+    await wake({ from, rpc: async (f) => ({ data: f === "agent_key" ? "nueva" : null, error: null }) }, http, "servidor", "u", Date.now() + 3000);
+    assert.match(dichos[0].content, new RegExp(espera)); assert.equal(dichos[0].author_name, "IA");
+    if (vieja === "servidor") { assert.match(claves[0], /mi-clave/); assert.equal(await open("nueva", agente.key_cipher), "mi-clave"); assert.match(agente.key_cipher, /^v2\./); } else assert.equal(claves.length, 0);
+  }
 });
 
 // Un servidor de mentira al que se llega por la dirección fijada.

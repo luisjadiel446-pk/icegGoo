@@ -21,7 +21,7 @@ async function call(http: Http, provider: string, key: string, path: string, bod
   const response = await http(PROVIDERS[provider] + path, {
     method: body ? "POST" : "GET", headers: headers(provider, key), redirect: "error",
     body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(45_000),
-  });
+  }).catch((error) => { console.error(error); throw new Refused("El proveedor tardó demasiado o no está disponible. Prueba de nuevo en un rato."); });
   if (!response.ok) {
     throw new Refused(response.status === 401 || response.status === 403 ? "La clave API no es válida."
       : response.status === 429 ? "El proveedor dice que se agotó el límite o el saldo."
@@ -127,7 +127,12 @@ async function turn(db: any, http: Http, secret: string, agent: any, member: any
   const execute = async (name: string, args: any) => {
     if (!tools.some((item) => item.name === name)) return { error: "Herramienta no disponible." };
     try { return await run(db, grant, name, args ?? {}); }
-    catch (error) { if (error instanceof Refused) return { error: error.message }; throw error; }
+    catch (error) {
+      if (error instanceof Refused) return { error: error.message };
+      // Un argumento mal escrito no debe cortar la respuesta: la IA lo ve y corrige.
+      console.error(error);
+      return { error: "La herramienta falló. Revisa los argumentos." };
+    }
   };
   const clip = (value: unknown) => JSON.stringify(value).slice(0, 60_000);
 
@@ -181,9 +186,9 @@ async function joinProject(db: any, user_id: string, project_id: string, agents:
 
 /** Lo cifrado antes con la clave del servidor pasa a la nueva la primera vez que se usa. */
 async function unlock(db: any, old: string, agent: any) {
-  const secret = await keyOf(db);
-  if (agent.key_cipher.startsWith("v2.")) return open(secret, agent.key_cipher);
-  const key = await open(old, agent.key_cipher);
+  const secret = await keyOf(db), isNew = agent.key_cipher.startsWith("v2.");
+  const key = await open(isNew ? secret : old, agent.key_cipher).catch(() => { throw new Refused("No se pudo leer la clave guardada. Quita esta IA y vuelve a añadirla."); });
+  if (isNew) return key;
   must(await db.from("team_agents").update({ key_cipher: await seal(secret, key) }).eq("client_id", agent.client_id));
   return key;
 }
