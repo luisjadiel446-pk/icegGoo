@@ -4,7 +4,7 @@
   try {
     const respuesta = await fetch("https://api.github.com/repos/luisjadiel446-pk/IceGloo-App/releases?per_page=20");
     if (!respuesta.ok) return;
-    const versiones = (await respuesta.json()).filter((una) => !una.draft);
+    const versiones = (await respuesta.json()).filter((una) => !una.draft).sort((a, b) => b.published_at.localeCompare(a.published_at)); // GitHub pone la beta 10 detrás de la 9
     const version = versiones[0];
     const fecha = new Date(version.published_at).toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric" });
     document.getElementById("version").textContent = `${version.name}, del ${fecha}`;
