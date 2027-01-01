@@ -76,3 +76,4 @@ SELECT pg_temp.niega($$INSERT INTO public.terminal_settings (user_id, auto) VALU
 RESET ROLE;
 INSERT INTO public.terminal_commands (user_id, project_id, author_name, command) SELECT p.owner_id, p.id, 'IA', c FROM (SELECT * FROM public.ice_code_projects LIMIT 1) p, unnest(ARRAY['pwd', 'ls; rm -rf .', 'ls -la /', 'git status', E'ls\nrm x', 'LS']) c;
 SELECT pg_temp.exige((SELECT string_agg(command, ',') FROM public.terminal_commands WHERE decision = 'aprobado') = 'pwd', 'solo la lista exacta');
+\ir servidor_terminal.sql

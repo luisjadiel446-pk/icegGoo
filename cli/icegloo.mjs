@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // IceGloo desde la terminal (Termux, Linux, macOS, Windows). Sin dependencias; necesita Node 18 o más.
 // Usa el mismo conector MCP e inicio de sesión que las IA.
-import { createHash, randomBytes } from "node:crypto";
-import { spawn } from "node:child_process";
+import { createHash, randomBytes, randomInt, randomUUID } from "node:crypto";
+import { spawn, spawnSync } from "node:child_process";
 import { createServer } from "node:http";
 import { appendFile, chmod, lstat, mkdir, readFile, readdir, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
-import { homedir } from "node:os";
+import { homedir, hostname, tmpdir } from "node:os";
 import path from "node:path";
 import { createInterface } from "node:readline";
 
@@ -31,6 +31,8 @@ const HELP = `IceGloo en la terminal
   icegloo apk <archivo.apk> <título>   Publica un APK en la Store
   icegloo chat                 Lee el chat del equipo
   icegloo send <mensaje>       Escribe en el chat del equipo
+  icegloo servir [carpeta]     Conecta este equipo con tus IA. Autorizas a cada una una vez, desde
+                               IceGloo o escribiéndole el código, y trabaja sin volver a preguntar
   icegloo terminal             Deja que tus IA pidan comandos (apruebas cada uno)
       --web                    También puedes aprobar desde la app de IceGloo (sección Termux)
       --aislar                 Opcional: los comandos solo ven la carpeta del proyecto
@@ -380,11 +382,13 @@ async function chat() {
 // ---- Terminal para las IA ----
 const DISTRO = "debian";
 const SCRIPT = ".icegloo-comando.sh";
+const LIMIT = 30_000;
 // Lo que sigue vivo pasado este tiempo se queda encendido y la terminal atiende lo siguiente.
 const WAIT = Number(process.env.ICEGLOO_WAIT) || 30_000;
 const running = new Map(); // número -> proceso que se quedó encendido (o ya terminó)
 let jobs = 0;
-let stopRunning = () => {};
+const active = new Set(); // cómo parar lo que se está ejecutando ahora
+let scripts = 0;
 // Lo que se va a aprobar se ve tal cual: nada de caracteres que oculten o reordenen texto.
 const visible = (text) => String(text).replace(/[^\n\x20-\x7e\u00a1-\u024f]/g, (c) => `\\u{${c.codePointAt(0).toString(16)}}`);
 const quote = (text) => "'" + text.replaceAll("'", "'\\''") + "'";
@@ -393,23 +397,33 @@ const quote = (text) => "'" + text.replaceAll("'", "'\\''") + "'";
 const childEnv = (isolated) => !isolated ? process.env : Object.fromEntries(["PATH", "HOME", "PREFIX", "TMPDIR", "LANG", "LD_PRELOAD", "TERMUX_VERSION", "ANDROID_ROOT", "ANDROID_DATA"]
   .filter((key) => process.env[key] !== undefined).map((key) => [key, process.env[key]]));
 
-const kill = (pid) => { try { process.kill(-pid, "SIGKILL"); } catch {} };
-const alive = (pid) => { try { process.kill(-pid, 0); return true; } catch { return false; } };
-const stopAll = () => { stopRunning(); for (const job of running.values()) if (alive(job.pid)) kill(job.pid); };
+const WINDOWS = process.platform === "win32";
+// En Windows no hay grupos de procesos: se apaga el árbol entero por su raíz.
+const kill = (pid) => { try { if (WINDOWS) spawnSync("taskkill", ["/pid", String(pid), "/T", "/F"], { stdio: "ignore", windowsHide: true }); else process.kill(-pid, "SIGKILL"); } catch {} };
+const alive = (pid) => { try { process.kill(WINDOWS ? pid : -pid, 0); return true; } catch { return false; } };
+const stopAll = () => { for (const stop of active) stop(); for (const job of running.values()) if (alive(job.pid)) kill(job.pid); };
 
-async function execute(root, command, isolated, keep = true) {
-  const script = path.join(root, SCRIPT);
-  await replace(script, command + "\n");
-  const inner = "cd /proyecto && exec /bin/sh " + SCRIPT;
+// PowerShell 5 necesita la marca inicial para leer tildes, y no devuelve el código del último programa si no se le pide.
+const forPowerShell = (command) => `\ufeff[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); $ProgressPreference = 'SilentlyContinue'\r\n${command}\r\n$bien = $?; if ($LASTEXITCODE) { exit $LASTEXITCODE }; if (-not $bien) { exit 1 }\r\n`;
+
+// «free»: lo lanza «icegloo servir». Puede haber varios a la vez y en cualquier carpeta.
+async function execute(root, command, isolated, keep = true, free = false) {
+  const script = free && !isolated ? path.join(tmpdir(), `icegloo-${process.pid}-${++scripts}.${WINDOWS ? "ps1" : "sh"}`) : path.join(root, free ? `.icegloo-comando-${++scripts}.sh` : SCRIPT);
+  if (free) await writeFile(script, WINDOWS ? forPowerShell(command) : command + "\n", { mode: 0o600, flag: "wx" });
+  else await replace(script, command + "\n");
+  const inner = "cd /proyecto && exec /bin/sh " + path.basename(script);
+  const file = free ? quote(script) : SCRIPT;
   const [program, args] = isolated
     ? ["proot-distro", ["login", DISTRO, "--isolated", "--bind", root + ":/proyecto", "--", "/bin/sh", "-c", inner]]
-    : ["sh", ["-c", "if command -v bash >/dev/null; then exec bash " + SCRIPT + "; else exec sh " + SCRIPT + "; fi"]];
+    : WINDOWS ? ["powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", script]]
+    : ["sh", ["-c", "if command -v bash >/dev/null; then exec bash " + file + "; else exec sh " + file + "; fi"]];
+  let stop = () => {};
   try {
     return await new Promise((resolve) => {
       let output = "", cut = false, timer, done = false;
-      const child = spawn(program, args, { cwd: root, env: childEnv(isolated), stdio: ["ignore", "pipe", "pipe"], detached: true });
+      const child = spawn(program, args, { cwd: root, env: childEnv(isolated), stdio: ["ignore", "pipe", "pipe"], detached: !WINDOWS, windowsHide: true });
       const job = { pid: child.pid, command, code: null, output: () => (cut ? "[...recortado]\n" : "") + output };
-      const collect = (chunk) => { output += chunk; if (output.length > 18_000) { output = output.slice(-18_000); cut = true; } };
+      const collect = (chunk) => { output += chunk; if (output.length > LIMIT) { output = output.slice(-LIMIT); cut = true; } };
       const finish = (exit_code, note) => {
         if (done) return;
         done = true;
@@ -424,7 +438,8 @@ async function execute(root, command, isolated, keep = true) {
       };
       child.stdout.on("data", collect);
       child.stderr.on("data", collect);
-      stopRunning = () => { if (!done) kill(child.pid); };
+      stop = () => { if (!done) kill(child.pid); };
+      active.add(stop);
       if (keep) timer = setTimeout(() => finish(0, true), WAIT);
       child.on("error", (error) => { collect("No se pudo ejecutar: " + error.message); finish(127); });
       child.on("exit", (code) => {
@@ -435,6 +450,7 @@ async function execute(root, command, isolated, keep = true) {
       child.on("close", (code) => finish(code ?? 137, keep && alive(child.pid)));
     });
   } finally {
+    active.delete(stop);
     await rm(script, { force: true });
   }
 }
@@ -559,6 +575,100 @@ async function terminal(args) {
   }
 }
 
+// ---- Servidor: la IA autorizada trabaja sin preguntar por cada comando ----
+// Sin letras ni números que se confundan al copiarlo.
+const newCode = () => Array.from({ length: 10 }, () => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[randomInt(31)]).join("");
+const expand = (folder) => folder.replace(/^~(?=$|[\\/])/, () => homedir());
+
+async function serve(args) {
+  const isolated = args.includes("--aislar");
+  if (isolated && WINDOWS) throw new Fail("--aislar solo funciona en Termux y Linux.");
+  const folder = args.find((arg) => !arg.startsWith("--"));
+  if (folder) { try { process.chdir(path.resolve(expand(folder))); } catch { throw new Fail("No existe esa carpeta: " + folder); } }
+  const root = await realpath(process.cwd());
+  // Dentro de un proyecto descargado sirve a ese; en otra carpeta, al que elijas para tus IA.
+  const project_id = (await findRoot().catch((error) => { if (/^Esta carpeta no/.test(error.message)) return null; throw error; }))?.meta.project_id;
+  try { await token(); } catch { await login(false); }
+  if (isolated) await checkIsolation(root);
+
+  const session = randomUUID();
+  const system = WINDOWS ? "Windows · PowerShell" : process.env.TERMUX_VERSION ? "Android (Termux) · bash" : process.platform === "darwin" ? "macOS · sh" : "Linux · sh";
+  const info = `${system} · ${hostname()} · ${isolated ? "/proyecto (aislada)" : root}`;
+  const base = { session, ...(project_id ? { project_id } : {}) };
+  const ask = (extra) => tool("terminal_poll", { ...base, isolated, info, ...extra });
+  const finish = (command_id, status, extra = {}) => tool("terminal_finish", { ...base, command_id, status, ...extra });
+
+  let closing = false;
+  const quit = async () => {
+    if (closing) return process.exit(130);
+    closing = true;
+    stopAll();
+    say("\nCerrando. Tus IA ya no pueden usar este equipo.");
+    await Promise.race([ask({ close: true }).catch(() => {}), new Promise((resolve) => setTimeout(resolve, 3000))]);
+    process.exit(0);
+  };
+  for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(signal, quit);
+
+  async function attend(item) {
+    const name = clean(item.author_name);
+    console.log(`\n▶ ${name}${item.folder ? ` en ${visible(item.folder)}` : ""}\n` + visible(item.command).split("\n").map((line) => "  | " + line).join("\n"));
+    let result;
+    try {
+      if (/^\s*icegloo:/.test(item.command)) result = control(item.command);
+      else {
+        const where = isolated ? root : path.resolve(root, expand(item.folder || "."));
+        if (isolated && item.folder) throw new Fail("En modo aislado no se puede cambiar de carpeta con folder: usa cd dentro del comando.");
+        if (!(await stat(where).catch(() => null))?.isDirectory()) throw new Fail("No existe la carpeta " + where);
+        result = await execute(where, item.command, isolated, true, true);
+      }
+    } catch (error) { result = { output: "La terminal no pudo ejecutarlo: " + error.message, exit_code: 1 }; }
+    if (closing) return;
+    console.log(clean(result.output).trimEnd());
+    say(`${result.exit_code === 0 ? "✔" : "✘"} ${name} (código ${result.exit_code})`);
+    await appendFile(path.join(HOME, "comandos.log"), JSON.stringify({ at: new Date().toISOString(), project_id, by: item.author_name, command: item.command, folder: item.folder || undefined, exit_code: result.exit_code }) + "\n", { mode: 0o600 });
+    // Un corte de red no debe dejar a la IA esperando para siempre.
+    for (let tries = 0; ; tries++) {
+      try { await finish(item.id, "terminado", result); return; }
+      catch (error) { if (tries >= 5 || !/conexión|respondió|completar/i.test(error.message)) { say("No se pudo entregar el resultado: " + error.message); return; } await new Promise((resolve) => setTimeout(resolve, 2000 * (tries + 1))); }
+    }
+  }
+
+  say(`Este equipo: ${info}\nUna IA autorizada puede hacer aquí lo mismo que tú: archivos, programas y claves. Autoriza solo a las que uses. Ctrl+C lo cierra todo.`);
+  let code = null, fresh = true, last = 0, granted = [], project = null, down = false;
+  const seen = new Set(), started = new Set();
+  while (!closing) {
+    let state;
+    const send = code && { code: hash(code) };
+    try { state = await ask({ ...send, ...(fresh ? { start: true } : {}), after_id: last, granted: granted.length, wait: send || fresh ? 0 : 15 }); }
+    catch (error) {
+      if (closing) break;
+      if (/sesión|abierto otro servidor|Elige en IceGloo|No existe ese proyecto/i.test(error.message)) { stopAll(); throw error; }
+      if (!down) say("Sin conexión. Sigo intentándolo…");
+      down = true;
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      continue;
+    }
+    if (down) say("Conexión recuperada.");
+    down = false; fresh = false;
+    if (send) { say(`\nCódigo para autorizar a una IA: ${code.slice(0, 5)}-${code.slice(5)}\nEscríbeselo en su chat, o pulsa «Permitir todo» en IceGloo cuando pida permiso. Vale una vez.`); code = null; }
+    if (state.project !== project) { project = state.project; say(`\nServidor abierto para «${project}».`); }
+    for (const name of state.granted) if (!granted.includes(name)) say(`\n★ ${name} ya puede trabajar en este equipo sin preguntar.`);
+    for (const name of granted) if (!state.granted.includes(name)) say(`\n${name} ya no tiene vía libre.`);
+    granted = state.granted;
+    if (state.needs_code) code = newCode();
+    for (const item of state.commands) {
+      last = Math.max(last, item.id);
+      if (!item.decision) { if (!seen.has(item.id)) { seen.add(item.id); console.log(`\n? ${clean(item.author_name)} pide permiso para:\n` + visible(item.command).split("\n").map((line) => "  | " + line).join("\n") + "\n  Dáselo en IceGloo o escríbele el código."); } continue; }
+      if (started.has(item.id)) continue;
+      // Primero se reclama: así nunca se ejecuta dos veces.
+      try { await finish(item.id, item.decision === "aprobado" ? "ejecutando" : "rechazado"); started.add(item.id); }
+      catch (error) { if (/ya no está pendiente/.test(error.message)) started.add(item.id); continue; }
+      if (item.decision === "aprobado") attend(item).catch((error) => say("Error: " + error.message));
+      else say("Rechazado.");
+    }
+  }
+}
+
 async function main([command, ...args]) {
   switch (command) {
     case "login": return login(args.includes("--publicar"));
@@ -583,6 +693,7 @@ async function main([command, ...args]) {
     case "apk": return apk(args);
     case "chat": return chat();
     case "terminal": return terminal(args);
+    case "servir": return serve(args);
     case "send": {
       if (!args.length) throw new Fail("Falta el mensaje.");
       await tool("send_message", { content: args.join(" ") });

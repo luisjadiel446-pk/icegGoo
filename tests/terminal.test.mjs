@@ -3,7 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
-import { mkdir, mkdtemp, writeFile, rm, access } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { mkdir, mkdtemp, readdir, writeFile, rm, access } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -56,4 +57,53 @@ test("sin --web se ignora lo que diga la app", async () => {
   const { seen, created } = await session([], "aprobado");
   assert.deepEqual(seen, []);
   assert.ok(!created);
+});
+
+// «icegloo servir»: solo ejecuta lo que el servidor da por autorizado.
+test("servir ejecuta lo autorizado en cualquier carpeta, varios a la vez, y avisa al cerrar", async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), "icegloo-"));
+  const home = path.join(dir, "casa"), here = path.join(dir, "aqui"), other = path.join(dir, "otra carpeta");
+  for (const folder of [home, here, other]) await mkdir(folder);
+  const polls = [], done = new Map(), claimed = [];
+  const queue = [
+    { id: 1, author_name: "A", command: "sleep 1; echo lento", folder: "", decision: "aprobado" },
+    { id: 2, author_name: "B", command: "pwd; exit 3", folder: "../otra carpeta", decision: "aprobado" },
+    { id: 3, author_name: "C", command: "echo no > prohibido.txt", folder: "", decision: null },
+    { id: 4, author_name: "A", command: "echo x", folder: "no-existe", decision: "aprobado" },
+  ];
+  const server = createServer(async (request, response) => {
+    let body = "";
+    for await (const part of request) body += part;
+    const { name, arguments: args } = JSON.parse(body).params;
+    let result = { ok: true };
+    if (name === "terminal_poll") {
+      polls.push(args);
+      await new Promise((end) => setTimeout(end, 50));
+      result = { project: "P", commands: queue.filter((item) => !claimed.includes(item.id)), granted: ["A", "B"], needs_code: !polls.some((poll) => poll.code) };
+    }
+    if (name === "terminal_finish") { if (args.status === "ejecutando") claimed.push(args.command_id); else done.set(args.command_id, args); }
+    response.setHeader("Content-Type", "application/json");
+    response.end(JSON.stringify({ result: { content: [{ text: JSON.stringify(result) }] } }));
+  });
+  await new Promise((end) => server.listen(0, "127.0.0.1", end));
+  await writeFile(path.join(home, "session.json"), JSON.stringify({ token: "t", expires: Date.now() + 1e6 }));
+  const child = spawn(process.execPath, [path.resolve(import.meta.dirname, "../cli/icegloo.mjs"), "servir"], { cwd: here, stdio: ["ignore", "pipe", "pipe"],
+    env: { ...process.env, ICEGLOO_HOME: home, ICEGLOO_MCP: `http://127.0.0.1:${server.address().port}` } });
+  let output = "";
+  for (const stream of [child.stdout, child.stderr]) stream.on("data", (text) => { output += text; });
+  for (let i = 0; i < 400 && done.size < 3; i++) await new Promise((end) => setTimeout(end, 50));
+  const ended = new Promise((end) => child.once("exit", end));
+  child.kill("SIGINT"); await ended; server.close();
+  const left = await readdir(here);
+  await rm(dir, { recursive: true, force: true });
+  assert.deepEqual([...done.keys()].sort(), [1, 2, 4], output);
+  assert.equal([...done.keys()].at(-1), 1, "el lento no frena a los demás");
+  assert.match(done.get(2).output, /otra carpeta/); assert.equal(done.get(2).exit_code, 3);
+  assert.match(done.get(1).output, /lento/); assert.equal(done.get(4).exit_code, 1);
+  assert.deepEqual(left, [], "sin permiso no se ejecuta ni quedan restos");
+  const code = output.match(/IA: (\w{5})-(\w{5})/);
+  assert.equal(polls.find((poll) => poll.code).code, createHash("sha256").update(code[1] + code[2]).digest("hex"));
+  assert.ok(polls[0].start && !("project_id" in polls[0]));
+  // En Windows, kill() termina el proceso sin darle tiempo a despedirse; Ctrl+C sí se lo da.
+  if (process.platform !== "win32") assert.equal(polls.at(-1).close, true);
 });

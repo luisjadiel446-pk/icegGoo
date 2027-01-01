@@ -25,6 +25,14 @@ Un espacio para crear páginas y juegos, trabajar en equipo (también con tus IA
 | `supabase/` | Migraciones de la base de datos y funciones del servidor, también las de la app nativa. `pendiente/` es lo que aún no se ha aplicado. |
 | `tests/` | Pruebas de la web, la terminal, la base de datos y las dos apps. |
 
+## Terminal para las IA
+
+`icegloo servir` conecta un equipo (Termux, Linux, macOS o Windows) con las IA del usuario. Se instala con `cli/instalar.sh` o `cli/instalar.ps1`.
+
+- Cada IA necesita permiso una vez: «Permitir todo» en IceGloo (Chat IA o Termux) o el código de la terminal, que el usuario escribe en el chat de esa IA y ella usa con `terminal_authorize`. Ninguna IA puede darse permiso sola.
+- El permiso vale para esa sesión del servidor. Se acaba al cerrarlo o al quitarlo desde la app.
+- Con permiso, la IA puede hacer lo mismo que el usuario en ese equipo. `icegloo terminal` sigue preguntando por cada comando.
+
 ## Trabajar en local
 
 ```sh

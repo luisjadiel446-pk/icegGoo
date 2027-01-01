@@ -96,13 +96,14 @@
     // Misma regla que usa «icegloo clone» para nombrar la carpeta.
     const folder = name?.replace(/[^\p{L}\p{N} _.-]/gu, "").replace(/^\.+/, "").trim();
     byId("termSteps").replaceChildren(...steps([
-      ["Instala Node en Termux (si ya lo tienes, sáltalo):", "pkg install nodejs-lts"],
-      ["Instala IceGloo:", "curl -fsSL https://raw.githubusercontent.com/luisjadiel446-pk/icegGoo/main/cli/instalar.sh | sh"],
-      ["Inicia sesión:", "icegloo login"],
-      [name ? "Descarga tu proyecto:" : "Elige arriba del chat el «Proyecto de la IA» y descárgalo:", "icegloo clone " + (name ? quote(name) : "NOMBRE")],
+      ["Instala Node. En Termux:", "pkg install nodejs-lts"],
+      ["En Windows (PowerShell; después abre otra ventana):", "winget install OpenJS.NodeJS.LTS"],
+      ["Instala IceGloo. En Termux o Linux:", "curl -fsSL https://raw.githubusercontent.com/luisjadiel446-pk/icegGoo/main/cli/instalar.sh | sh"],
+      ["En Windows:", "irm https://raw.githubusercontent.com/luisjadiel446-pk/icegGoo/main/cli/instalar.ps1 | iex"],
+      ["Abre el servidor y déjalo abierto. Autorizas a cada IA una vez, desde Termux en IceGloo o escribiéndole el código:", "icegloo servir"],
+      ["Opcional, para trabajar con los archivos del proyecto en tu equipo:", "icegloo clone " + (name ? quote(name) : "NOMBRE")],
       [folder ? "Entra en la carpeta que se creó:" : "Entra en la carpeta que se creó (mira su nombre con ls):", "cd " + (folder ? quote(folder) : "CARPETA")],
-      ["Déjala abierta. Aprueba cada comando con s, o desde esta pantalla:", "icegloo terminal --web"],
-      ["Opcional, para que las IA solo vean el proyecto:", "pkg install proot-distro && proot-distro install debian && icegloo terminal --aislar"],
+      ["Si prefieres aprobar cada comando:", "icegloo terminal --web"],
     ]));
   }
 

@@ -27,3 +27,19 @@ jobs:
       - name: Base de datos desde cero y permisos
         run: npm run test:db
         env: { PGHOST: localhost, PGUSER: postgres, PGPASSWORD: prueba }
+
+  windows:
+    name: Terminal en Windows
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: PowerShell ejecuta lo autorizado
+        run: node --test --test-name-pattern=servir tests/terminal.test.mjs
+      - name: El instalador deja el comando listo
+        shell: powershell
+        run: |
+          ./cli/instalar.ps1
+          icegloo ayuda

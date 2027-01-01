@@ -36,6 +36,8 @@ type Grant = { user_id: string; can_write: boolean; can_publish: boolean; client
 export async function focusOf(db: any, user_id: string): Promise<string | null> {
   return must(await db.from("team_focus").select("project_id").eq("user_id", user_id).maybeSingle())?.project_id ?? null;
 }
+const ASK = "Necesitas permiso una sola vez. Pide al usuario que pulse «Permitir todo» en IceGloo (Chat IA o Terminal), o que te escriba aquí el código que sale en su terminal, y llama a terminal_authorize con él. Nunca lo adivines.";
+const digest = async (value: string) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 const NO_FOCUS = "El usuario todavía no ha elegido en qué proyecto trabajan sus IA. Pídele que lo elija en IceGloo (Chat → Proyecto de la IA).";
 
 // La herramienta de terminal la usa el propio usuario: ve todos sus proyectos.
@@ -162,12 +164,15 @@ export async function run(db: any, grant: Grant, tool: string, args: any) {
   const liveTerminal = async () => {
     const pid = grant.project_id ?? await focusOf(db, me);
     if (!pid) throw new Refused(NO_FOCUS);
-    const row = must(await db.from("terminal_sessions").select("project_id, isolated, seen_at").eq("user_id", me).eq("project_id", pid).maybeSingle());
+    const row = must(await db.from("terminal_sessions").select("project_id, isolated, seen_at, session, info").eq("user_id", me).eq("project_id", pid).maybeSingle());
     return row && Date.now() - Date.parse(row.seen_at) < 30_000 ? row : null;
   };
+  // «icegloo servir» fuera de un proyecto sigue al que la persona haya elegido para sus IA.
   const ownProject = async () => {
     if (!await isTerminal(db, grant.client_id)) throw new Refused("Solo la terminal del usuario puede hacer esto.");
-    const row = must(await db.from("ice_code_projects").select("id").eq("id", uuid(args.project_id)).eq("owner_id", me).maybeSingle());
+    const wanted = args.project_id === undefined && args.session ? await focusOf(db, me) : uuid(args.project_id);
+    if (!wanted) throw new Refused("Elige en IceGloo en qué proyecto trabajan tus IA (Chat IA) y vuelve a intentarlo.");
+    const row = must(await db.from("ice_code_projects").select("id, name").eq("id", wanted).eq("owner_id", me).maybeSingle());
     if (!row) throw new Refused("No existe ese proyecto.");
     return row;
   };
@@ -189,53 +194,133 @@ export async function run(db: any, grant: Grant, tool: string, args: any) {
   const mainOf = (row: any) => Object.hasOwn(row.files, row.main_file ?? "") ? row.main_file
     : Object.hasOwn(row.files, "index.html") ? "index.html" : Object.keys(row.files).sort()[0];
 
+  // Espera hasta 20 segundos a que un comando termine.
+  const result = async (id: number, pid: string | null) => {
+    const end = Date.now() + 20_000;
+    for (;;) {
+      const row = must(await db.from("terminal_commands").select("id, command, status, decision, output, exit_code").eq("id", id).eq("user_id", me).match(pid ? { project_id: pid } : {}).maybeSingle());
+      if (!row) throw new Refused("No existe ese comando.");
+      const { decision, ...shown } = row;
+      if (!["pendiente", "ejecutando"].includes(row.status)) {
+        if (grant.client_id) must(await db.from("terminal_commands").update({ seen: true }).eq("id", id).eq("client_id", grant.client_id));
+        return shown;
+      }
+      if (Date.now() >= end) return { ...shown, next: row.status === "pendiente" && !decision ? "Sigue esperando permiso. Recuérdaselo al usuario." : "Sigue en marcha. Vuelve a llamar a command_result." };
+      await new Promise((resolve) => setTimeout(resolve, 700));
+    }
+  };
+  // «icegloo servir»: avisa de que sigue abierto y espera hasta 15 segundos a que haya algo nuevo.
+  const serve = async (id: string, name: string) => {
+    const session = uuid(args.session);
+    const mine = () => db.from("terminal_sessions").update({ seen_at: new Date().toISOString() }).eq("user_id", me).eq("project_id", id).eq("session", session);
+    const waiting = (status: string) => db.from("terminal_commands").update({ status: "caducado" }).eq("user_id", me).eq("project_id", id).eq("status", status);
+    if (args.close === true) {
+      must(await db.from("terminal_grants").delete().eq("user_id", me).eq("session", session));
+      must(await db.from("terminal_sessions").delete().eq("user_id", me).eq("session", session));
+      must(await waiting("pendiente"));
+      return { closed: true };
+    }
+    let row = must(await mine().select("code_hash").maybeSingle());
+    if (!row) {
+      if (args.start !== true) {
+        const other = must(await db.from("terminal_sessions").select("session, seen_at").eq("user_id", me).eq("project_id", id).maybeSingle());
+        if (other?.session && Date.now() - Date.parse(other.seen_at) < 30_000) throw new Refused("Has abierto otro servidor para este proyecto. Este se cierra.");
+      }
+      // Lo que quedara de un servidor anterior no se ejecuta en este.
+      must(await waiting("pendiente")); must(await waiting("ejecutando"));
+      row = { code_hash: null };
+      must(await db.from("terminal_sessions").upsert({ user_id: me, project_id: id, isolated: args.isolated === true, seen_at: new Date().toISOString(), session, code_hash: null, info: String(args.info ?? "").slice(0, 300) }, { onConflict: "user_id,project_id" }));
+    }
+    if (args.code !== undefined) {
+      if (!/^[0-9a-f]{64}$/.test(String(args.code))) throw new Refused("Código no válido.");
+      must(await db.from("terminal_sessions").update({ code_hash: args.code }).eq("user_id", me).eq("project_id", id).eq("session", session));
+      row.code_hash = args.code;
+    }
+    must(await waiting("pendiente").lt("created_at", new Date(Date.now() - 600_000).toISOString()));
+    const after = Number(args.after_id) || 0;
+    const known = Number(args.granted) || 0;
+    const end = Date.now() + Math.min(Math.max(Number(args.wait) || 0, 0), 15) * 1000;
+    for (;;) {
+      const [commands, grants, state] = await Promise.all([
+        db.from("terminal_commands").select("id, author_name, command, folder, decision").eq("user_id", me).eq("project_id", id).eq("status", "pendiente").order("id", { ascending: true }).limit(20),
+        db.from("terminal_grants").select("name").eq("user_id", me).eq("session", session).order("created_at", { ascending: true }),
+        db.from("terminal_sessions").select("code_hash").eq("user_id", me).eq("project_id", id).eq("session", session).maybeSingle(),
+      ]).then((all) => all.map(must));
+      const needs_code = !state?.code_hash;
+      if (needs_code || Date.now() >= end || grants.length !== known || commands.some((item: any) => item.decision || item.id > after)) {
+        return { project: name, commands, granted: grants.map((item: any) => item.name), needs_code };
+      }
+      await new Promise((resolve) => setTimeout(resolve, 800));
+    }
+  };
+
   switch (tool) {
     case "terminal_status": {
       const session = await liveTerminal();
-      return session ? { connected: true, isolated: session.isolated, project_id: session.project_id }
-        : { connected: false, hint: "Pide al usuario que ejecute icegloo terminal dentro de la carpeta del proyecto elegido." };
+      if (!session) return { connected: false, hint: "Pide al usuario que abra su terminal con: icegloo servir" };
+      if (!session.session) return { connected: true, isolated: session.isolated, project_id: session.project_id, free: false };
+      const free = must(await db.from("terminal_grants").select("client_id").eq("user_id", me).eq("client_id", grant.client_id).eq("session", session.session)).length > 0;
+      return { connected: true, isolated: session.isolated, project_id: session.project_id, computer: session.info, free, next: free ? "Puedes ejecutar comandos sin volver a preguntar." : ASK };
     }
     case "run_command": {
       write();
       const session = await liveTerminal();
       if (!session) throw new Refused("No hay ninguna terminal abierta para este proyecto. Pide al usuario: icegloo terminal");
-      const command = text(args.command, "command", 2000).trim();
+      const command = text(args.command, "command", session.session ? 20_000 : 2000).trim();
       if (!command) throw new Refused("Falta el comando.");
-      const waiting = must(await db.from("terminal_commands").select("id").eq("user_id", me).eq("project_id", session.project_id).eq("status", "pendiente"));
+      const folder = session.session && args.folder !== undefined ? text(args.folder, "folder", 500, 0).trim() : "";
+      const waiting = must(await db.from("terminal_commands").select("id").eq("user_id", me).eq("project_id", session.project_id).eq("status", "pendiente").is("decision", null).gt("created_at", new Date(Date.now() - 600_000).toISOString()));
       if (waiting.length >= 5) throw new Refused("Ya hay 5 comandos esperando aprobación.");
-      const made = must(await db.from("terminal_commands").insert({ user_id: me, project_id: session.project_id, author_name: String(grant.client_name || "IA").slice(0, 60), command }).select("id").single());
-      return { command_id: made.id, status: "pendiente", next: "El usuario debe aprobarlo en su terminal. Usa command_result." };
+      const made = must(await db.from("terminal_commands").insert({ user_id: me, project_id: session.project_id, author_name: String(grant.client_name || "IA").slice(0, 60), command, folder, client_id: grant.client_id ?? null }).select("id, decision").single());
+      if (session.session && made.decision === "aprobado") return await result(made.id, session.project_id);
+      return { command_id: made.id, status: "pendiente", next: session.session ? ASK : "El usuario debe aprobarlo en su terminal. Usa command_result." };
     }
     case "command_result": {
       const pid = await only();
       const id = Number(args.command_id);
       if (!Number.isSafeInteger(id)) throw new Refused("command_id no válido.");
-      for (let tries = 0; ; tries++) {
-        const query = db.from("terminal_commands").select("id, command, status, output, exit_code").eq("id", id).eq("user_id", me);
-        const row = must(await (pid ? query.eq("project_id", pid) : query).maybeSingle());
-        if (!row) throw new Refused("No existe ese comando.");
-        if (!["pendiente", "ejecutando"].includes(row.status) || tries >= 9) return row;
-        await new Promise((resolve) => setTimeout(resolve, 2000));
+      return await result(id, pid);
+    }
+    // El código lo enseña solo la terminal del usuario: si la IA lo tiene es porque él se lo ha dado en su chat.
+    case "terminal_authorize": {
+      write();
+      const session = await liveTerminal();
+      if (!session?.session) throw new Refused("No hay ningún servidor de terminal abierto. Pide al usuario: icegloo servir");
+      const code = text(args.code, "code", 40).toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (!grant.client_id || !must(await db.rpc("terminal_use_code", { p_user: me, p_client: grant.client_id, p_project: session.project_id, p_name: String(grant.client_name || "IA"), p_hash: await digest(code) }))) {
+        throw new Refused("Ese código no vale. Cada uno sirve una vez: pide al usuario el que sale ahora en su terminal.");
       }
+      return { free: true, computer: session.info, next: "Ya puedes usar run_command sin preguntar hasta que el usuario cierre el servidor o te quite el permiso." };
+    }
+    case "terminal_history": {
+      const pid = await only();
+      let query = db.from("terminal_commands").select("id, author_name, command, folder, status, exit_code, created_at").eq("user_id", me);
+      if (pid) query = query.eq("project_id", pid);
+      return must(await query.order("id", { ascending: false }).limit(30)).reverse().map((row: any) => ({ ...row, command: row.command.slice(0, 500) }));
     }
     // Solo la herramienta de terminal del usuario: recoge comandos y entrega resultados.
     case "terminal_poll": {
-      const { id } = await ownProject();
+      const { id, name } = await ownProject();
       const now = new Date().toISOString();
-      must(await db.from("terminal_sessions").upsert({ user_id: me, project_id: id, isolated: args.isolated === true, seen_at: now }, { onConflict: "user_id,project_id" }));
+      if (args.session) return await serve(id, name);
+      must(await db.from("terminal_sessions").upsert({ user_id: me, project_id: id, isolated: args.isolated === true, seen_at: now, session: null, code_hash: null, info: "" }, { onConflict: "user_id,project_id" }));
       // Lo que nadie aprobó en 10 minutos ya no se ejecuta.
       must(await db.from("terminal_commands").update({ status: "caducado" }).eq("user_id", me).eq("project_id", id).eq("status", "pendiente").lt("created_at", new Date(Date.now() - 600_000).toISOString()));
       return must(await db.from("terminal_commands").select("id, author_name, command, decision").eq("user_id", me).eq("project_id", id).eq("status", "pendiente").order("id", { ascending: true }).limit(5));
     }
     case "terminal_finish": {
-      const { id: pid } = await ownProject();
+      // El servidor puede terminar un comando de un proyecto cuando la persona ya ha elegido otro.
+      const pid = args.session ? null : (await ownProject()).id;
+      if (!pid && !await isTerminal(db, grant.client_id)) throw new Refused("Solo la terminal del usuario puede hacer esto.");
       const status = String(args.status);
       if (!["ejecutando", "terminado", "rechazado"].includes(status)) throw new Refused("Estado no válido.");
-      const change = { status, output: typeof args.output === "string" ? args.output.slice(0, 20_000) : null, exit_code: Number.isInteger(args.exit_code) ? args.exit_code : null };
-      const rows = must(await db.from("terminal_commands").update(change).eq("id", Number(args.command_id)).eq("user_id", me).eq("project_id", pid)
-        .eq("status", status === "terminado" ? "ejecutando" : "pendiente").select("id"));
+      const change = { status, output: typeof args.output === "string" ? args.output.slice(0, 40_000) : null, exit_code: Number.isInteger(args.exit_code) ? args.exit_code : null };
+      const rows = must(await db.from("terminal_commands").update(change).eq("id", Number(args.command_id)).eq("user_id", me).match(pid ? { project_id: pid } : {})
+        .eq("status", status === "terminado" ? "ejecutando" : "pendiente").select("id, client_id"));
       if (!rows.length) throw new Refused("Ese comando ya no está pendiente.");
-      return { ok: true };
+      // Una IA por API no está mirando: hay que avisarla de que ya tiene el resultado.
+      const agent = status !== "ejecutando" && rows[0].client_id && must(await db.from("team_agents").select("client_id").eq("client_id", rows[0].client_id)).length > 0;
+      return agent ? { ok: true, agent } : { ok: true };
     }
     case "list_projects": {
       const pid = await only();
