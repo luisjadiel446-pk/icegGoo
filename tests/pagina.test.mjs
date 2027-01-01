@@ -190,6 +190,20 @@ test("una ficha compartida se ve y se abre en la app", async () => {
   await (await abrir("#app=" + ID, { store_items: [200, []] })).titulo("No está en la Store");
 });
 
+test("avisa de lo que alcanza la terminal, y solo con ella", async () => {
+  const aviso = (p) => p.pagina.getByText("Es la terminal de IceGloo");
+  let p = await abrir("?request=" + ID, ENTRADA); await entrar(p); await p.titulo(/quiere acceder/); assert.equal(await aviso(p).isVisible(), false);
+  p = await abrir("?request=" + ID, { ...ENTRADA, "/request": [200, { app: "IceGloo terminal", returns_to: "127.0.0.1", terminal: true }] }); await entrar(p); await aviso(p).waitFor();
+});
+
+test("no vuelve a una dirección peligrosa aunque lo diga el servidor", async () => {
+  for (const redirect of ["javascript:alert(1)", "http://malo.test/", "data:text/html,x", "intent://x"]) {
+    const p = await abrir("?request=" + ID, { ...ENTRADA, "/approve": [200, { redirect }] });
+    await entrar(p); await p.pagina.getByRole("button", { name: "Cancelar" }).click();
+    await p.pagina.getByText("no es segura").waitFor({ timeout: 5000 }); assert.ok(p.pagina.url().startsWith(base), redirect);
+  }
+});
+
 test("no funciona dentro de otra web", async () => {
   const p = await abrir("marco?request=" + ID);
   await p.pagina.frameLocator("iframe").getByText("No funciona dentro de otra web").waitFor();

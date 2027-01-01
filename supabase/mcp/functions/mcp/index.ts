@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { checkUrl, inspect, McpError, privateAddress } from "./client.ts";
+import { checkUrl, inspect, McpError, pinned, privateAddress } from "./client.ts";
 
 // Los usuarios inician sesión en el proyecto IceGloo; su token se valida allí.
 const AUTH_URL = "https://uwqmmnlxapcxejtnnhzs.supabase.co/auth/v1/user";
@@ -21,14 +21,16 @@ async function userId(req: Request): Promise<string | null> {
 
 async function probe(value: unknown) {
   const url = checkUrl(value);
-  // El nombre no puede apuntar a la red interna.
-  if (!url.hostname.startsWith("[") && !/^[\d.]+$/.test(url.hostname)) {
+  let address = url.hostname.replace(/^\[|\]$/g, "");
+  // El nombre no puede apuntar a la red interna, y se usa la misma dirección que se ha comprobado.
+  if (!address.includes(":") && !/^[\d.]+$/.test(address)) {
     const found = await Promise.allSettled([Deno.resolveDns(url.hostname, "A"), Deno.resolveDns(url.hostname, "AAAA")]);
     const addresses = found.flatMap((result) => result.status === "fulfilled" ? result.value : []);
     if (!addresses.length) throw new McpError("No se encontró ese dominio.");
     if (addresses.some(privateAddress)) throw new McpError("No se permiten direcciones locales ni privadas.");
+    address = addresses[0];
   }
-  return { url: url.href, ...(await inspect(url)) };
+  return { url: url.href, ...(await inspect(url, pinned(address) as typeof fetch)) };
 }
 
 const must = <T>(result: { data: T; error: unknown }): T => {

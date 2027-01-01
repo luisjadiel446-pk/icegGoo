@@ -135,6 +135,8 @@
       $("permisoTitulo").textContent = `«${datos.app}» quiere acceder a tu IceGloo`;
       $("permisoCuenta").textContent = sesion.usuario.email;
       $("permisoVuelta").textContent = datos.returns_to;
+      // La terminal alcanza todos los proyectos; una IA, solo el que elijas.
+      $("permisoTerminal").hidden = datos.terminal !== true;
       avisar("permiso", "");
       ver("permiso");
     } catch (error) {
@@ -143,11 +145,20 @@
       decir("Esta solicitud ya no sirve", "Caducó o ya se usó. Vuelve a conectar IceGloo desde tu IA.");
     }
   }
+  /** Una web segura, este mismo equipo o el enlace propio de una app. */
+  function vuelveBien(destino) {
+    try {
+      const url = new URL(destino);
+      if (url.protocol === "http:") return ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+      return !/^(javascript|data|file|vbscript|blob|about|intent|content|view-source|filesystem|icegloo):$/.test(url.protocol);
+    } catch { return false; }
+  }
   async function responder(permitir) {
     let datos;
     try { datos = await conPermiso("/approve", { request: solicitud, allow: permitir, can_write: $("escribir").checked, can_publish: $("publicar").checked }); }
     catch (error) { throw error.estado === 404 || error.estado === 409 ? fallo("La solicitud caducó o ya se usó. Vuelve a conectar desde tu IA.") : error; }
     await cerrar();
+    if (!vuelveBien(datos.redirect)) throw fallo("La app pidió volver a una dirección que no es segura.");
     decir(permitir ? "Acceso concedido" : "Acceso cancelado", "Volviendo a tu IA… Si no se abre sola, pulsa el botón.", ["Volver a tu IA", datos.redirect]);
     location.href = datos.redirect;
   }
@@ -191,7 +202,8 @@
       document.title = ficha.title + " — IceGloo";
       $("fichaTitulo").textContent = ficha.title;
       $("fichaTexto").textContent = ficha.description ?? "";
-      const imagen = ficha.images?.[0];
+      // La ruta la escribe quien publica: solo vale dentro de su carpeta.
+      const imagen = [ficha.images?.[0]].find((ruta) => /^[0-9a-f-]{36}\/[\w-]{1,64}\/[A-Za-z0-9][\w.-]{0,80}$/.test(ruta ?? ""));
       $("fichaImagen").hidden = !imagen;
       if (imagen) $("fichaImagen").src = `${SERVIDOR}/storage/v1/object/public/store/` + imagen.split("/").map(encodeURIComponent).join("/");
       $("fichaEnlace").href = "icegloo://app?id=" + id;

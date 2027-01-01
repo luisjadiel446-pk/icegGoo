@@ -41,6 +41,7 @@ async function worker(db: any, body: any) {
   if (body.action === "job") {
     const storage = db.storage.from(BUCKET);
     const upload = must<any>(await storage.createSignedUploadUrl(path, { upsert: true }));
+    if (row.job.icon && !String(row.job.icon).startsWith(row.user_id + "/")) throw new Refused("Icono no válido.");
     const icon_url = row.job.icon ? must<any>(await storage.createSignedUrl(row.job.icon, 600)).signedUrl : null;
     const { icon: _, ...job } = row.job;
     return { ...job, icon_url, upload_url: upload.signedUrl };
@@ -76,7 +77,7 @@ export async function run(db: any, env: Env, jwt: string, body: any) {
 
   if (!env.githubToken) throw new Refused("El compilador todavía no está configurado.", 503);
   const platform = kind(body.platform);
-  const title = String(body.title ?? "").trim();
+  const title = String(body.title ?? "").replace(/\p{C}/gu, "").trim();
   if (!title || title.length > 30) throw new Refused("El nombre debe tener de 1 a 30 caracteres.");
   if (!UUID.test(String(body.project_id))) throw new Refused("Proyecto no válido.");
   const project = must<any>(await db.from("ice_code_projects").select("id,files,main_file").eq("id", body.project_id).eq("owner_id", user).maybeSingle());

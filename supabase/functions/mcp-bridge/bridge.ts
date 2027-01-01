@@ -43,9 +43,8 @@ const NO_FOCUS = "El usuario todavía no ha elegido en qué proyecto trabajan su
 // La herramienta de terminal la usa el propio usuario: ve todos sus proyectos.
 export async function isTerminal(db: any, client_id?: string) {
   if (!client_id) return false;
-  const client = must(await db.from("mcp_clients").select("name, redirect_uris").eq("id", client_id).maybeSingle());
-  return client?.name === "IceGloo terminal" && client.redirect_uris?.length > 0 &&
-    client.redirect_uris.every((uri: string) => uri.startsWith("http://127.0.0.1:"));
+  // La marca la pone el servidor: el nombre lo elige cada app y no demuestra nada.
+  return must(await db.from("mcp_clients").select("official").eq("id", client_id).maybeSingle())?.official === true;
 }
 
 // Sala de equipo: mensajes, memoria compartida y roles.

@@ -10,13 +10,14 @@ function must<T>({ data, error }: { data: T; error: unknown }): T {
 const now = () => new Date().toISOString();
 
 const store: Store = {
-  async recentClients() {
-    const result = await db.from("mcp_clients").select("id", { count: "exact", head: true }).gt("created_at", new Date(Date.now() - 3_600_000).toISOString());
-    if (result.error) throw result.error;
-    return result.count ?? 0;
+  async recentClients(origin) {
+    const hour = new Date(Date.now() - 3_600_000).toISOString();
+    must(await db.from("mcp_clients").update({ origin: null }).lt("created_at", hour).not("origin", "is", null));
+    const rows = must(await db.from("mcp_clients").select("origin").gt("created_at", hour).limit(1000))!;
+    return { mine: rows.filter((row) => row.origin === origin).length, all: rows.length };
   },
-  async addClient(name, redirect_uris) { return must(await db.from("mcp_clients").insert({ name, redirect_uris }).select("id, name, redirect_uris").single())!; },
-  async getClient(id) { return must(await db.from("mcp_clients").select("id, name, redirect_uris").eq("id", id).maybeSingle()); },
+  async addClient(name, redirect_uris, origin) { return must(await db.from("mcp_clients").insert({ name, redirect_uris, origin }).select("id, name, redirect_uris").single())!; },
+  async getClient(id) { return must(await db.from("mcp_clients").select("id, name, redirect_uris, official").eq("id", id).maybeSingle()); },
   async addRequest(row) {
     must(await db.from("mcp_requests").delete().lt("expires_at", now()));
     return must(await db.from("mcp_requests").insert(row).select("id").single())!.id;

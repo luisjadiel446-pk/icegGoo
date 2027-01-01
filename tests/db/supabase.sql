@@ -21,3 +21,6 @@ CREATE TABLE auth.mfa_factors (user_id uuid, status text);
 CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS $$ SELECT jsonb_build_object('session_id', current_setting('request.sid', true), 'aal', current_setting('request.aal', true),
     'amr', jsonb_build_array(jsonb_build_object('method', 'password', 'timestamp', extract(epoch FROM now()) - coalesce(nullif(current_setting('request.login', true), ''), '0')::int))) $$;
 CREATE PUBLICATION supabase_realtime;
+CREATE SCHEMA vault;
+CREATE TABLE vault.decrypted_secrets (name text, decrypted_secret text);
+CREATE FUNCTION vault.create_secret(valor text, nombre text) RETURNS void LANGUAGE sql AS $$ INSERT INTO vault.decrypted_secrets VALUES (nombre, valor) $$;
