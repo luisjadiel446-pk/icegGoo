@@ -40,7 +40,7 @@
   async function pedir(ruta, { metodo, cuerpo, token } = {}) {
     const respuesta = await fetch(SERVIDOR + ruta, {
       method: metodo ?? (cuerpo ? "POST" : "GET"),
-      headers: { apikey: CLAVE, ...(token && { Authorization: "Bearer " + token }), ...(cuerpo && { "Content-Type": "application/json" }) },
+      headers: { ...(!ruta.startsWith("/functions/") && { apikey: CLAVE }), ...(token && { Authorization: "Bearer " + token }), ...(cuerpo && { "Content-Type": "application/json" }) },
       body: cuerpo && JSON.stringify(cuerpo)
     });
     const datos = await respuesta.json().catch(() => null);

@@ -13,6 +13,8 @@ const TIPOS = { html: "text/html", js: "text/javascript", css: "text/css", svg: 
 const NUBE = "https://uwqmmnlxapcxejtnnhzs.supabase.co";
 const ID = "11111111-1111-4111-8111-111111111111";
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
+// Las mismas cabeceras que admite mcp-oauth: con cualquier otra, el navegador corta la petición.
+const CORS_PERMISO = { ...CORS, "access-control-allow-headers": "authorization, content-type, mcp-protocol-version" };
 const token = (aal) => "x." + Buffer.from(JSON.stringify({ aal })).toString("base64url") + ".y";
 const persona = { id: ID, email: "ana@ejemplo.test", factors: [] };
 const conDosPasos = { ...persona, factors: [{ id: "f1", status: "verified", factor_type: "totp" }] };
@@ -46,7 +48,9 @@ async function abrir(enlace, nube = {}) {
   await contexto.route("https://ia.test/**", (r) => r.fulfill({ contentType: "text/html", body: "<h1>IA</h1>" }));
   await contexto.route(NUBE + "/**", async (r) => {
     const q = r.request(), url = new URL(q.url());
-    if (q.method() === "OPTIONS") return r.fulfill({ status: 204, headers: CORS });
+    const permiso = url.pathname.startsWith("/functions/");
+    if (q.method() === "OPTIONS") return r.fulfill({ status: 204, headers: permiso ? CORS_PERMISO : CORS });
+    if (permiso) assert.equal(q.headers().apikey, undefined, "mcp-oauth no admite la cabecera apikey");
     const llamada = { metodo: q.method(), ruta: url.pathname, url, cuerpo: q.postData() ? JSON.parse(q.postData()) : null, token: q.headers().authorization };
     llamadas.push(llamada);
     if (url.pathname === "/auth/v1/authorize") return r.fulfill({ status: 302, headers: { location: url.searchParams.get("redirect_to") + (nube.google ?? "?code=codigo-de-google") } });
