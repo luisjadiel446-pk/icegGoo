@@ -25,6 +25,7 @@ p { margin: 0; color: var(--suave); overflow-wrap: anywhere; }
 p strong, .marca { color: var(--texto); }
 .texto { white-space: pre-line; max-height: 12em; overflow: auto; }
 .menor { font-size: .875rem; }
+.menor a { color: var(--acento); }
 .ojo { color: var(--ambar); }
 .aviso { color: var(--peligro); }
 .aviso:empty { display: none; }
