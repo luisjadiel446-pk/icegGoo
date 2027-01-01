@@ -1,49 +1,71 @@
-/* La página es el iceberg del icono: la punta son las apps de móvil y lo que hay bajo el agua, las de ordenador. */
+/* Del cielo al fondo del mar: la página baja de la luz fría al violeta, como el iceberg del icono. */
 @font-face { font-family: Archivo; src: url(assets/letra/archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
 :root {
-  --cielo: #bfeafb; --tinta: #06263b; --hondo: #2b0f63; --abismo: #190740; --nieve: #f4f0ff; --hielo: #67e8f9;
-  --iceberg: min(66vw, 300px);
-  font: 400 1.0625rem/1.55 Archivo, system-ui, sans-serif; scroll-behavior: smooth;
+  --noche: #0a1033; --abismo: #190740; --nieve: #f4f8ff; --hielo: #67e8f9; --niebla: #c3d3ee;
+  font: 400 1.0625rem/1.55 Archivo, system-ui, sans-serif; scroll-behavior: smooth; color-scheme: dark;
 }
 * { box-sizing: border-box; }
-body { margin: 0; color: var(--nieve); background: var(--abismo); overflow-x: hidden; }
-.ancho { width: min(1120px, 100% - 40px); margin-inline: auto; }
+body { margin: 0; color: var(--nieve); background: var(--noche); overflow-x: hidden; }
+.ancho { width: min(1240px, 100% - 40px); margin-inline: auto; }
 h1, h2, h3, p { margin: 0; text-wrap: pretty; }
-h1, h2 { font-stretch: 122%; font-weight: 800; line-height: 1.02; letter-spacing: -.025em; text-wrap: balance; }
-h1 { font-size: clamp(2.5rem, 7.2vw, 5.25rem); }
-h2 { font-size: clamp(1.75rem, 3.6vw, 2.75rem); }
+h1, h2 { font-stretch: 122%; font-weight: 800; line-height: 1.04; letter-spacing: -.02em; text-wrap: balance; }
+h1 { font-size: clamp(2.9rem, 13.2vw, 4.6rem); filter: drop-shadow(0 3px 10px #04163e59); }
+h1 span { display: block; width: fit-content; padding-bottom: .1em; color: #7fd8fb; background: linear-gradient(#b8f0ff 20%, #4cc3f7 78%); background-clip: text; -webkit-text-fill-color: transparent; }
+h2 { font-size: clamp(1.6rem, 3.4vw, 2.5rem); }
 h3 { font-size: 1.25rem; font-weight: 700; }
-.entrada { max-width: 34em; margin-top: 16px; font-size: 1.1875rem; }
+.entrada { max-width: 27em; margin-top: 14px; font-size: 1.1875rem; }
 
-.aire { color: var(--tinta); background: var(--cielo); padding: 48px 0 calc(var(--iceberg) * .53 + 28px); }
-.agua { position: relative; background: var(--hondo); padding: calc(var(--iceberg) * .6 + 28px) 0 72px; }
-.version { display: grid; align-content: start; justify-items: start; gap: 12px; }
-.par { display: grid; gap: 44px; }
-.aire .par { margin-top: 40px; }
-.aviso { max-width: 32em; margin-top: 12px; } .guias a { color: inherit; text-underline-offset: 4px; }
-.boton { display: inline-flex; align-items: center; min-height: 56px; margin-top: 8px; padding: 12px 26px; border-radius: 6px; font-weight: 700; font-size: 1.125rem; text-decoration: none; }
-.aire .boton { color: #fff; background: var(--tinta); }
-.agua .boton { color: var(--tinta); background: var(--hielo); }
-.boton:hover { text-decoration: underline; text-underline-offset: 4px; }
-.pasos { padding: 10px 0; color: inherit; text-underline-offset: 4px; }
+.portada {
+  position: relative; overflow: hidden; padding: 8px 0 56px;
+  background:
+    radial-gradient(90% 60% at 0 0, #cdf1ff 0, #6fb9dc 22%, #2b7fae00 72%),
+    radial-gradient(80% 60% at 100% 100%, #5b1a86 0, #3a126b88 45%, #3a126b00 80%),
+    linear-gradient(150deg, #14598a 0, #0e2f63 32%, #0b123f 62%, #1d0b4a 100%);
+}
+.cielo { display: none; position: absolute; inset: 0 0 0 auto; width: 100%; height: 100%; fill: none; }
+.malla { stroke: #8fc7ff14; } .hilo { stroke: #6fc4ff3d; } .puntos { fill: #58b6ee; opacity: .75; }
+.portada .ancho { position: relative; display: grid; }
+.botones { display: grid; gap: 12px; margin-top: 24px; }
+.boton {
+  display: flex; align-items: center; gap: 15px; min-height: 64px; padding: 9px 18px; border-radius: 11px; color: #fff; text-decoration: none;
+  border: 1px solid #bcd9ff66; background: linear-gradient(180deg, #5f7db06e, #33457e7a); box-shadow: inset 0 1px 0 #c9f3ff80, 0 6px 18px #030a2b47; transition: background-color .15s, border-color .15s;
+}
+.boton svg { flex: none; width: 29px; height: 29px; } .boton span { min-width: 0; }
+.boton strong { display: block; font-size: 1.0625rem; font-weight: 700; line-height: 1.3; } .boton small { font-size: .875rem; line-height: 1.35; color: #dbe7fb; } .boton small span { white-space: nowrap; }
+.boton:hover { background-color: #4f8fe08c; border-color: #a8efff; } .boton:active { background-color: #2f5fae8c; }
+.pasos { display: inline-block; margin-top: 18px; padding: 8px 0; color: #a5e3ff; text-underline-offset: 6px; }
 
-/* El agua corta el dibujo justo entre la punta y el fondo. */
-.iceberg { position: absolute; top: 0; left: 50%; width: var(--iceberg); transform: translate(-50%, -47.2%); pointer-events: none; }
+/* Las medidas van en cqw para que el conjunto cambie de tamaño como un solo dibujo. */
+.escena { order: -1; position: relative; width: min(100%, 400px); aspect-ratio: 1; margin: 0 auto -6px; container-type: inline-size; }
+.escena > * { position: absolute; }
+#logo { inset: 3% auto auto 1%; width: 92%; height: 92%; pointer-events: none; }
+.quieto { left: 24%; top: 24%; width: 47%; height: auto; } .viva .quieto { display: none; }
+.monitor { left: 41%; top: 5%; width: 57%; transform: perspective(150cqw) rotateY(-16deg) rotateX(5deg) rotateZ(5deg); }
+.marco { position: relative; z-index: 1; padding: 1.1cqw 1.1cqw 5cqw; border-radius: 1.8cqw; background: linear-gradient(#0a0f1f 84%, #aebfdb 84.5%, #7387ad); box-shadow: 0 0 0 .3cqw #7c92bd, 0 4cqw 9cqw #02071f8c; }
+.marco img { display: block; width: 100%; height: auto; border-radius: .7cqw; }
+.monitor i { display: block; width: 24%; height: 9cqw; margin: -1px auto 0; background: linear-gradient(#5a6c93, #a9b9d6); clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%); }
+.telefono { left: 3%; top: 29%; width: 22.5%; padding: .9cqw; border-radius: 3.6cqw; background: #060a18; box-shadow: 0 0 0 .5cqw #6d83b4, 0 4cqw 8cqw #02071f99; transform: perspective(150cqw) rotateY(15deg) rotateZ(-13deg); }
+.telefono img { display: block; width: 100%; height: auto; border-radius: 2.8cqw; }
+.ficha { overflow: visible; filter: drop-shadow(0 1.5cqw 2cqw #02071f66); }
+.cristal { fill: #6f8fd04d; stroke: #bfe3ff8c; } .raya { fill: none; stroke: #a9dcff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; } .gorda { stroke: #e9f7ff; stroke-width: 3; }
+.c1 { fill: #b9ecff; } .c2 { fill: #63b3ee; } .c3 { fill: #8f9df5; } .ojos { fill: none; stroke: #17306b; stroke-width: 2.6; stroke-linecap: round; }
+.f1 { left: 12%; top: 15%; width: 6.6%; transform: rotate(3deg); } .f2 { left: 25%; top: 13%; width: 12%; transform: rotate(4deg); }
+.f3 { left: 82%; top: 58%; width: 12%; transform: rotate(4deg); } .f4 { left: 71%; top: 79%; width: 12%; transform: rotate(4deg); }
 @media (prefers-reduced-motion: no-preference) {
-  .iceberg g { animation: flota 1.1s cubic-bezier(.2, .8, .2, 1) backwards; }
-  .punta { --desde: 14px; } .fondo { --desde: -14px; }
-  @keyframes flota { from { transform: translateY(var(--desde)); } }
+  .ficha { animation: mece 7s ease-in-out infinite alternate; } .f2 { animation-duration: 8.5s; animation-delay: -3s; } .f3 { animation-delay: -5s; } .f4 { animation-duration: 9s; animation-delay: -1s; }
+  @keyframes mece { from { translate: 0 -1cqw; } to { translate: 0 1.4cqw; } }
 }
 
 .dentro { padding: 88px 0; }
 .capturas { position: relative; margin-top: 44px; padding-bottom: 9%; }
 .capturas img { display: block; height: auto; }
 .pc { width: 90%; border-radius: 8px; outline: 1px solid #ffffff2e; }
-.movil { position: absolute; right: 0; bottom: 0; width: 21%; min-width: 96px; border-radius: 14px; outline: 4px solid var(--abismo); box-shadow: 0 0 0 5px #ffffff40; }
+.movil { position: absolute; right: 0; bottom: 0; width: 21%; min-width: 96px; border-radius: 14px; outline: 4px solid var(--noche); box-shadow: 0 0 0 5px #ffffff40; }
 
-.instalar { padding: 80px 0 96px; color: var(--tinta); background: #f3fbff; }
+.instalar { padding: 80px 0 96px; background: var(--abismo); }
 .guias { display: grid; gap: 40px; margin-top: 36px; }
 .guias > div { scroll-margin-top: 24px; }
+.aviso { max-width: 32em; margin-top: 12px; color: var(--niebla); } .guias a { color: inherit; text-underline-offset: 4px; }
 ol { display: grid; gap: 14px; margin: 16px 0 0; padding-left: 1.4em; max-width: 32em; }
 li { padding-left: 6px; } li::marker { font-weight: 800; }
 .notas { display: grid; gap: 20px; max-width: 44em; margin-top: 48px; }
@@ -52,13 +74,12 @@ details p { margin-bottom: 12px; } details a { color: inherit; text-underline-of
 dl { margin: 0 0 16px; } dt { font-weight: 700; } dd { margin: 0 0 12px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 4px; }
 
-@media (min-width: 820px) {
-  :root { --iceberg: min(42vw, 520px); }
-  .aire { padding: 72px 0 64px; } .agua { padding: 72px 0 calc(var(--iceberg) * .6 - 130px); min-height: calc(var(--iceberg) * .6 + 40px); }
-  .iceberg { left: auto; right: max(20px, calc(50% - 560px)); transform: translateY(-47.2%); }
-  .aire h1 { max-width: 9em; } .aire .entrada { max-width: 27em; }
-  .guias { grid-template-columns: 1fr 1fr; gap: 64px; }
-  .movil { border-radius: 24px; }
-  .par { grid-template-columns: repeat(2, 250px); gap: 40px; align-items: start; }
-  .par h2 { font-size: 1.625rem; white-space: nowrap; } .par p { min-height: 3.1em; } .par .boton { padding-inline: 20px; font-size: 1.0625rem; white-space: nowrap; }
+@media (min-width: 560px) { .botones { grid-template-columns: 1fr 1fr; } .escena { width: min(100%, 480px); } }
+@media (min-width: 820px) { .guias { grid-template-columns: 1fr 1fr; gap: 64px; } .movil { border-radius: 24px; } }
+@media (min-width: 1040px) {
+  .portada { display: grid; align-items: center; min-height: min(100svh, 860px); padding: 32px 0; }
+  .portada .ancho { grid-template-columns: minmax(0, 590px) minmax(0, 1fr); align-items: center; gap: 24px; }
+  .escena { order: 0; width: 100%; max-width: 660px; margin: 0; }
+  h1 { font-size: clamp(4.4rem, 6.9vw, 5.6rem); } .entrada { font-size: 1.375rem; line-height: 1.45; margin-top: 20px; } .botones { margin-top: 32px; gap: 16px; }
+  .boton { padding-inline: 15px; gap: 12px; } .boton strong { font-size: 1.03rem; } .cielo { display: block; width: 55%; }
 }

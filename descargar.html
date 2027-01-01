@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#bfeafb">
+  <meta name="theme-color" content="#0b3a63">
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Descarga IceGloo para Android, iPhone, Windows y Mac: crea páginas y juegos, trabaja con tus IA y publícalos en la Store.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
@@ -12,53 +12,49 @@
   <link rel="stylesheet" href="descargar.css">
   <title>Descargar IceGloo</title>
   <script defer src="descargar.js"></script>
+  <script defer src="logo.js"></script>
 </head>
 <body>
   <main>
-    <section class="aire" aria-labelledby="titulo">
-      <div class="ancho">
-        <h1 id="titulo">Descarga IceGloo</h1>
-        <p class="entrada">Crea páginas y juegos, trabaja en equipo con tus IA y publica en la Store. Gratis.</p>
-        <div class="par">
-        <div class="version" id="android">
-          <h2>Para Android</h2>
-          <p>Ocupa <span data-peso=".apk">3 MB</span>. Android 8 o posterior.</p>
-          <a class="boton" href="https://github.com/luisjadiel446-pk/IceGloo-App/releases/latest/download/IceGloo.apk">Descargar para Android</a>
-          <a class="pasos" href="#instalar-android">Cómo instalarla</a>
-        </div>
-        <div class="version" id="iphone">
-          <h2>Para iPhone y iPad</h2>
-          <p>Ocupa <span data-peso=".ipa">2 MB</span>. iOS 17 o posterior. Necesitas un ordenador para instalarla.</p>
-          <a class="boton" href="https://github.com/luisjadiel446-pk/IceGloo-App/releases/latest/download/IceGloo.ipa">Descargar para iPhone</a>
-          <a class="pasos" href="#instalar-iphone">Cómo instalarla</a>
-        </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="agua" aria-label="Versiones para ordenador">
-      <svg class="iceberg" viewBox="12 6 96 108" aria-hidden="true">
-        <g class="punta">
-          <path fill="#0284c7" d="M23 50 36 30l8 5L58 10l20 19 17 16-29 10Z"/><path fill="#67e8f9" d="m23 50 13-20 8 5-3 17Z"/><path fill="#22d3ee" d="m41 52 3-17 14-25 1 28 7 17Z"/><path fill="#0ea5e9" d="m58 10 20 19-19 9Z"/><path fill="#0284c7" d="m59 38 19-9 17 16-29 10Z"/>
-        </g>
-        <g class="fondo">
-          <path fill="#4c1d95" d="m16 59 50 6 37-12.5L86 81l-34 31-20-26Z"/><path fill="#a855f7" d="m16 59 50 6-7 26-27-5Z"/><path fill="#7e22ce" d="m66 65 37-12.5L86 81l-27 10Z"/><path fill="#6b21a8" d="m32 86 27 5-7 21Z"/><path fill="#5b21b6" d="m59 91 27-10-34 31Z"/>
-        </g>
+    <section class="portada" aria-labelledby="titulo">
+      <svg class="cielo" viewBox="0 0 600 700" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+        <path class="malla" d="M240 0v220M330 0v300M420 0v300M510 0v460M150 48h450M200 130h400M420 215h180M480 300h120"/>
+        <path class="hilo" d="m395 62 70 34 45 20 55 72M395 62l-45 78M395 62l38 88 32-54M60 595l80 42 44-90-124 48"/>
+        <g class="puntos"><circle cx="395" cy="62" r="4"/><circle cx="465" cy="96" r="4"/><circle cx="510" cy="116" r="3.500"/><circle cx="565" cy="188" r="4"/><circle cx="60" cy="595" r="4"/><circle cx="140" cy="637" r="4"/><circle cx="184" cy="547" r="2.500"/></g>
       </svg>
       <div class="ancho">
-        <div class="par">
-        <div class="version" id="windows">
-          <h2>Para Windows</h2>
-          <p>Ocupa <span data-peso=".exe">57 MB</span>. Windows 10 u 11 de 64 bits.</p>
-          <a class="boton" href="https://github.com/luisjadiel446-pk/IceGloo-App/releases/latest/download/IceGloo-Setup.exe">Descargar para Windows</a>
-          <a class="pasos" href="#instalar-windows">Cómo instalarla</a>
+        <div class="texto">
+          <h1 id="titulo">Descarga <span>IceGloo</span></h1>
+          <p class="entrada">Crea páginas y juegos, trabaja en equipo con tus IA y publica en la Store. Gratis.</p>
+          <div class="botones">
+          <a class="boton" id="android" href="https://github.com/luisjadiel446-pk/IceGloo-App/releases/latest/download/IceGloo.apk">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5.8 9.2h12.4v8.1a1.4 1.4 0 0 1-1.4 1.4h-1V22a1.3 1.3 0 0 1-2.6 0v-3.3h-2.4V22a1.3 1.3 0 0 1-2.6 0v-3.3h-1a1.4 1.4 0 0 1-1.4-1.4ZM3.5 9a1.3 1.3 0 0 1 1.3 1.3v5.2a1.3 1.3 0 0 1-2.6 0v-5.2A1.3 1.3 0 0 1 3.5 9Zm17 0a1.3 1.3 0 0 1 1.3 1.3v5.2a1.3 1.3 0 0 1-2.6 0v-5.2A1.3 1.3 0 0 1 20.500 9ZM15.400 3.200l1.100-1.900a.35.35 0 0 0-.6-.35l-1.150 2a6.700 6.700 0 0 0-5.500 0l-1.150-2a.35.35 0 0 0-.6.35l1.100 1.900a5.700 5.700 0 0 0-2.800 4.900h12.400a5.700 5.700 0 0 0-2.800-4.900ZM9.300 6.100a.65.65 0 1 1 0-1.300.65.65 0 0 1 0 1.300Zm5.400 0a.65.65 0 1 1 0-1.300.65.65 0 0 1 0 1.300Z"/></svg>
+            <span><strong>Descargar para Android</strong> <small><span data-peso=".apk">3 MB</span> • Android 8 o posterior</small></span>
+          </a>
+          <a class="boton" id="windows" href="https://github.com/luisjadiel446-pk/IceGloo-App/releases/latest/download/IceGloo-Setup.exe">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m1.500 4.400 9-1.250v8.350h-9Zm10.200-1.420L22.500 1.500v10H11.700ZM1.500 12.600h9v8.350l-9-1.250Zm10.200 0h10.800v9.900l-10.800-1.500Z"/></svg>
+            <span><strong>Descargar para Windows</strong> <small><span data-peso=".exe">57 MB</span> • Windows 10 u 11</small></span>
+          </a>
+          <a class="boton" id="iphone" href="https://github.com/luisjadiel446-pk/IceGloo-App/releases/latest/download/IceGloo.ipa">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.960-1.040-2.040.027-3.910 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.090 1.013 1.454 2.208 3.090 3.792 3.039 1.520-.065 2.090-.987 3.935-.987 1.831 0 2.350.987 3.960.948 1.637-.026 2.676-1.480 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.220-4.857-.026-3.040 2.480-4.494 2.597-4.559-1.429-2.090-3.623-2.324-4.390-2.376-2-.156-3.675 1.090-4.610 1.090zM15.530 3.830c.843-1.012 1.400-2.427 1.245-3.830-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
+            <span><strong>Descargar para iPhone</strong> <small><span data-peso=".ipa">2 MB</span> • iOS 17, con ordenador</small></span>
+          </a>
+          <a class="boton" id="mac" href="https://github.com/luisjadiel446-pk/IceGloo-App/releases/latest/download/IceGloo.dmg">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round" d="M4.500 4.500h15a1 1 0 0 1 1 1V16h-17V5.500a1 1 0 0 1 1-1ZM1.200 19.200h21.600"/></svg>
+            <span><strong>Descargar para Mac</strong> <small><span data-peso=".dmg">6 MB</span> • macOS 14 o posterior</small></span>
+          </a>
+          </div>
+          <a class="pasos" href="#instalar">Cómo instalarla</a>
         </div>
-        <div class="version" id="mac">
-          <h2>Para Mac</h2>
-          <p>Ocupa <span data-peso=".dmg">6 MB</span>. macOS 14 o posterior, Intel y Apple.</p>
-          <a class="boton" href="https://github.com/luisjadiel446-pk/IceGloo-App/releases/latest/download/IceGloo.dmg">Descargar para Mac</a>
-          <a class="pasos" href="#instalar-mac">Cómo instalarla</a>
-        </div>
+        <div class="escena" id="escena" aria-hidden="true">
+          <div class="monitor"><div class="marco"><img src="assets/windows.webp" width="1264" height="811" alt=""></div><i></i></div>
+          <div class="telefono"><img src="assets/android.webp" width="720" height="1560" alt=""></div>
+          <svg class="ficha f1" viewBox="0 0 48 48"><rect class="cristal" x="1" y="1" width="46" height="46" rx="10"/><path class="raya gorda" d="m14 16 8 8-8 8M25 33h10"/></svg>
+          <svg class="ficha f2" viewBox="0 0 48 48"><rect class="cristal" x="1" y="1" width="46" height="46" rx="10"/><path class="raya" d="M24 13V9"/><circle class="c1" cx="24" cy="8" r="2.500"/><rect class="c1" x="10" y="14" width="28" height="21" rx="8"/><rect class="c2" x="6.500" y="20" width="3" height="9" rx="1.500"/><rect class="c2" x="38.500" y="20" width="3" height="9" rx="1.500"/><path class="ojos" d="M18.500 20.500v3m11-3v3M19 28.500q5 4 10 0"/><path class="c2" d="M17 37h14l2 4H15Z"/></svg>
+          <svg class="ficha f3" viewBox="0 0 48 48"><rect class="cristal" x="1" y="1" width="46" height="46" rx="10"/><path class="c1" d="m24 8 7.0 4.0-7.0 4.0-7.0-4.0Z"/><path class="c2" d="m17.0 12.0 7.0 4.0v8l-7.0-4.0Z"/><path class="c3" d="m31.0 12.0-7.0 4.0v8l7.0-4.0Z"/><path class="c1" d="m15.5 23 7.0 4.0-7.0 4.0-7.0-4.0Z"/><path class="c2" d="m8.5 27.0 7.0 4.0v8l-7.0-4.0Z"/><path class="c3" d="m22.5 27.0-7.0 4.0v8l7.0-4.0Z"/><path class="c1" d="m32.5 23 7.0 4.0-7.0 4.0-7.0-4.0Z"/><path class="c2" d="m25.5 27.0 7.0 4.0v8l-7.0-4.0Z"/><path class="c3" d="m39.5 27.0-7.0 4.0v8l7.0-4.0Z"/></svg>
+          <svg class="ficha f4" viewBox="0 0 48 48"><rect class="cristal" x="1" y="1" width="46" height="46" rx="10"/><path class="raya" d="M24 24 38.0 24.0"/><circle class="c1" cx="38.0" cy="24.0" r="2.300"/><path class="raya" d="M24 24 33.9 33.9"/><circle class="c1" cx="33.9" cy="33.9" r="2.300"/><path class="raya" d="M24 24 24.0 38.0"/><circle class="c1" cx="24.0" cy="38.0" r="2.300"/><path class="raya" d="M24 24 14.1 33.9"/><circle class="c1" cx="14.1" cy="33.9" r="2.300"/><path class="raya" d="M24 24 10.0 24.0"/><circle class="c1" cx="10.0" cy="24.0" r="2.300"/><path class="raya" d="M24 24 14.1 14.1"/><circle class="c1" cx="14.1" cy="14.1" r="2.300"/><path class="raya" d="M24 24 24.0 10.0"/><circle class="c1" cx="24.0" cy="10.0" r="2.300"/><path class="raya" d="M24 24 33.9 14.1"/><circle class="c1" cx="33.9" cy="14.1" r="2.300"/><path class="c1" d="m24 17 6.1 3.5-6.1 3.5-6.1-3.5Z"/><path class="c2" d="m17.9 20.5 6.1 3.5v7l-6.1-3.5Z"/><path class="c3" d="m30.1 20.5-6.1 3.5v7l6.1-3.5Z"/></svg>
+          <img class="quieto" src="assets/icegloo-mark.svg" width="120" height="120" alt="">
+          <canvas id="logo"></canvas>
         </div>
       </div>
     </section>

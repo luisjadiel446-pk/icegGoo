@@ -205,5 +205,5 @@ test("cabe en un móvil pequeño y todo se puede pulsar", async () => {
 });
 
 test("no hay claves secretas en el código público", async () => {
-  for (const archivo of ["pagina.js", "index.html", "oauth.js", "descargar.js"]) assert.ok(!/sb_secret_|service_role["']?\s*[:=]\s*["']/.test(await readFile(path.join(RAIZ, archivo), "utf8")), archivo);
+  for (const archivo of ["pagina.js", "index.html", "oauth.js", "descargar.js", "logo.js"]) assert.ok(!/sb_secret_|service_role["']?\s*[:=]\s*["']/.test(await readFile(path.join(RAIZ, archivo), "utf8")), archivo);
 });
