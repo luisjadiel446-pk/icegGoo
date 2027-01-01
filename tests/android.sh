@@ -12,7 +12,10 @@ espera() {
     if adb shell cat /sdcard/ui.xml 2>/dev/null | grep -q "$1"; then echo "OK  $2"; return; fi
     sleep 2
   done
-  shot fallo; echo "FALLA  $2"; exit 1
+  shot fallo; echo "FALLA  $2"
+  echo "En pantalla:"; adb shell cat /sdcard/ui.xml 2>/dev/null | grep -oE '(text|package)="[^"]+"' | sort -u | head -40 || true
+  adb logcat -d | grep -E "chromium|Capacitor|ANR in|FATAL" | tail -20 || true
+  exit 1
 }
 adb install -r "$APK"
 adb shell am start -W -n $APP/.MainActivity
