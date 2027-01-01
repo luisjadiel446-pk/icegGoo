@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#bfeafb">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="Descarga IceGloo para Android y para Windows: crea páginas y juegos, trabaja con tus IA y publícalos en la Store.">
+  <meta name="description" content="Descarga IceGloo para Android, iPhone, Windows y Mac: crea páginas y juegos, trabaja con tus IA y publícalos en la Store.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="assets/icegloo-mark.svg" type="image/svg+xml">
   <link rel="preload" href="assets/letra/archivo.woff2" as="font" type="font/woff2" crossorigin>
@@ -19,16 +19,24 @@
       <div class="ancho">
         <h1 id="titulo">Descarga IceGloo</h1>
         <p class="entrada">Crea páginas y juegos, trabaja en equipo con tus IA y publica en la Store. Gratis.</p>
+        <div class="par">
         <div class="version" id="android">
           <h2>Para Android</h2>
           <p>Ocupa <span data-peso=".apk">3 MB</span>. Android 8 o posterior.</p>
           <a class="boton" href="https://github.com/luisjadiel446-pk/IceGloo-App/releases/latest/download/IceGloo.apk">Descargar para Android</a>
           <a class="pasos" href="#instalar-android">Cómo instalarla</a>
         </div>
+        <div class="version" id="iphone">
+          <h2>Para iPhone y iPad</h2>
+          <p>Ocupa <span data-peso=".ipa">2 MB</span>. iOS 17 o posterior. Necesitas un ordenador para instalarla.</p>
+          <a class="boton" href="https://github.com/luisjadiel446-pk/IceGloo-App/releases/latest/download/IceGloo.ipa">Descargar para iPhone</a>
+          <a class="pasos" href="#instalar-iphone">Cómo instalarla</a>
+        </div>
+        </div>
       </div>
     </section>
 
-    <section class="agua" aria-label="Versión para Windows">
+    <section class="agua" aria-label="Versiones para ordenador">
       <svg class="iceberg" viewBox="12 6 96 108" aria-hidden="true">
         <g class="punta">
           <path fill="#0284c7" d="M23 50 36 30l8 5L58 10l20 19 17 16-29 10Z"/><path fill="#67e8f9" d="m23 50 13-20 8 5-3 17Z"/><path fill="#22d3ee" d="m41 52 3-17 14-25 1 28 7 17Z"/><path fill="#0ea5e9" d="m58 10 20 19-19 9Z"/><path fill="#0284c7" d="m59 38 19-9 17 16-29 10Z"/>
@@ -38,18 +46,26 @@
         </g>
       </svg>
       <div class="ancho">
+        <div class="par">
         <div class="version" id="windows">
           <h2>Para Windows</h2>
           <p>Ocupa <span data-peso=".exe">57 MB</span>. Windows 10 u 11 de 64 bits.</p>
           <a class="boton" href="https://github.com/luisjadiel446-pk/IceGloo-App/releases/latest/download/IceGloo-Setup.exe">Descargar para Windows</a>
           <a class="pasos" href="#instalar-windows">Cómo instalarla</a>
         </div>
+        <div class="version" id="mac">
+          <h2>Para Mac</h2>
+          <p>Ocupa <span data-peso=".dmg">6 MB</span>. macOS 14 o posterior, Intel y Apple.</p>
+          <a class="boton" href="https://github.com/luisjadiel446-pk/IceGloo-App/releases/latest/download/IceGloo.dmg">Descargar para Mac</a>
+          <a class="pasos" href="#instalar-mac">Cómo instalarla</a>
+        </div>
+        </div>
       </div>
     </section>
 
     <section class="dentro" aria-labelledby="dentro">
       <div class="ancho">
-        <h2 id="dentro">La misma cuenta en el móvil y en el PC</h2>
+        <h2 id="dentro">La misma cuenta en el móvil y en el ordenador</h2>
         <p class="entrada">Empieza un proyecto en uno y síguelo en el otro.</p>
         <div class="capturas">
           <img class="pc" src="assets/windows.webp" width="1264" height="811" loading="lazy" alt="Inicio de IceGloo en Windows, con los proyectos recientes y el menú de secciones">
@@ -70,6 +86,16 @@
               <li>Pulsa <strong>Instalar</strong> y abre «IceGloo Beta».</li>
             </ol>
           </div>
+          <div id="instalar-iphone">
+            <h3>En iPhone y iPad</h3>
+            <p class="aviso">Apple solo deja instalar con un toque las apps de su tienda. IceGloo aún no está allí, así que hay que firmarla con tu cuenta de Apple, que puede ser la gratuita.</p>
+            <ol>
+              <li>En un PC o un Mac, instala <a href="https://altstore.io">AltStore</a> o <a href="https://sideloadly.io">Sideloadly</a>.</li>
+              <li>Conecta el iPhone, elige <strong>IceGloo.ipa</strong> y entra con tu cuenta de Apple.</li>
+              <li>En el iPhone, abre Ajustes, General, <strong>VPN y gestión de dispositivos</strong> y confía en tu cuenta. En Privacidad y seguridad, activa el <strong>modo de desarrollador</strong>.</li>
+              <li>Con la cuenta gratuita caduca a los 7 días: repite el paso 2 para renovarla. No pierdes nada.</li>
+            </ol>
+          </div>
           <div id="instalar-windows">
             <h3>En Windows</h3>
             <ol>
@@ -78,13 +104,21 @@
               <li>Abre «IceGloo Beta» desde el menú Inicio.</li>
             </ol>
           </div>
+          <div id="instalar-mac">
+            <h3>En Mac</h3>
+            <ol>
+              <li>Abre <strong>IceGloo.dmg</strong> y arrastra IceGloo a Aplicaciones.</li>
+              <li>Ábrela. macOS avisará de que no puede comprobarla, porque no lleva firma de pago de Apple. Pulsa <strong>Aceptar</strong>.</li>
+              <li>Si la bajaste de esta página, ve a Ajustes del Sistema, <strong>Privacidad y seguridad</strong>, baja hasta el final y pulsa <strong>Abrir igualmente</strong>. Solo se hace una vez por versión.</li>
+            </ol>
+          </div>
         </div>
         <div class="notas">
-          <p>Es una versión beta: puede tener fallos. Para actualizar, descarga la nueva e instálala encima; tu cuenta y tus proyectos se quedan. No hay versión para iPhone ni Mac.</p>
+          <p>Es una versión beta: puede tener fallos. Para actualizar, descarga la nueva e instálala encima; tu cuenta y tus proyectos se quedan.</p>
           <details>
             <summary>Comprobar que los archivos son los originales</summary>
             <p>Versión publicada: <span id="version">consulta la página de GitHub</span>. La huella SHA-256 de tu archivo tiene que ser igual a esta:</p>
-            <dl><dt>IceGloo.apk</dt><dd data-huella=".apk">Sin conexión con GitHub</dd><dt>IceGloo-Setup.exe</dt><dd data-huella=".exe">Sin conexión con GitHub</dd></dl>
+            <dl><dt>IceGloo.apk</dt><dd data-huella=".apk">Sin conexión con GitHub</dd><dt>IceGloo-Setup.exe</dt><dd data-huella=".exe">Sin conexión con GitHub</dd><dt>IceGloo.ipa</dt><dd data-huella=".ipa">Sin conexión con GitHub</dd><dt>IceGloo.dmg</dt><dd data-huella=".dmg">Sin conexión con GitHub</dd></dl>
             <p><a href="https://github.com/luisjadiel446-pk/IceGloo-App/releases">Ver todas las versiones en GitHub</a></p>
           </details>
         </div>

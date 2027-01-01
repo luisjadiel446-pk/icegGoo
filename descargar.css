@@ -1,4 +1,4 @@
-/* La página es el iceberg del icono: la punta es la app de Android y lo que hay bajo el agua, la de Windows. */
+/* La página es el iceberg del icono: la punta son las apps de móvil y lo que hay bajo el agua, las de ordenador. */
 @font-face { font-family: Archivo; src: url(assets/letra/archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
 :root {
   --cielo: #bfeafb; --tinta: #06263b; --hondo: #2b0f63; --abismo: #190740; --nieve: #f4f0ff; --hielo: #67e8f9;
@@ -17,8 +17,10 @@ h3 { font-size: 1.25rem; font-weight: 700; }
 
 .aire { color: var(--tinta); background: var(--cielo); padding: 48px 0 calc(var(--iceberg) * .53 + 28px); }
 .agua { position: relative; background: var(--hondo); padding: calc(var(--iceberg) * .6 + 28px) 0 72px; }
-.version { display: grid; justify-items: start; gap: 12px; }
-.aire .version { margin-top: 40px; }
+.version { display: grid; align-content: start; justify-items: start; gap: 12px; }
+.par { display: grid; gap: 44px; }
+.aire .par { margin-top: 40px; }
+.aviso { max-width: 32em; margin-top: 12px; } .guias a { color: inherit; text-underline-offset: 4px; }
 .boton { display: inline-flex; align-items: center; min-height: 56px; margin-top: 8px; padding: 12px 26px; border-radius: 6px; font-weight: 700; font-size: 1.125rem; text-decoration: none; }
 .aire .boton { color: #fff; background: var(--tinta); }
 .agua .boton { color: var(--tinta); background: var(--hielo); }
@@ -57,4 +59,6 @@ dl { margin: 0 0 16px; } dt { font-weight: 700; } dd { margin: 0 0 12px; overflo
   .aire h1 { max-width: 9em; } .aire .entrada { max-width: 27em; }
   .guias { grid-template-columns: 1fr 1fr; gap: 64px; }
   .movil { border-radius: 24px; }
+  .par { grid-template-columns: repeat(2, 250px); gap: 40px; align-items: start; }
+  .par h2 { font-size: 1.625rem; white-space: nowrap; } .par p { min-height: 3.1em; } .par .boton { padding-inline: 20px; font-size: 1.0625rem; white-space: nowrap; }
 }

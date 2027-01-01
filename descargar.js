@@ -7,7 +7,7 @@
     const version = await respuesta.json();
     const fecha = new Date(version.published_at).toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric" });
     document.getElementById("version").textContent = `${version.name}, del ${fecha}`;
-    for (const fin of [".apk", ".exe"]) {
+    for (const fin of [".apk", ".ipa", ".exe", ".dmg"]) {
       const archivo = version.assets.find((uno) => uno.name.endsWith(fin));
       if (!archivo) continue;
       document.querySelector(`[data-peso="${fin}"]`).textContent = Math.max(1, Math.round(archivo.size / 1e6)) + " MB";
