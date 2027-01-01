@@ -68,17 +68,25 @@ async function entrar({ pagina }, clave = "buena") {
   await pagina.getByRole("button", { name: "Entrar", exact: true }).click();
 }
 
-const ULTIMA = { name: "IceGloo 9", published_at: "2027-01-01T12:00:00Z", assets: [{ name: "IceGloo.apk", size: 4_200_000, digest: "sha256:aaa" }, { name: "IceGloo-Setup.exe", size: 60_000_000, digest: "sha256:bbb" }] };
+const pieza = (version, name, size, huella) => ({ name, size, digest: "sha256:" + huella, browser_download_url: `https://github.com/luisjadiel446-pk/IceGloo-App/releases/download/${version}/${name}` });
+// GitHub pone la beta 10 detrás de la 9, y una versión puede salir sin la de Apple.
+const VERSIONES = [
+  { name: "IceGloo 9", published_at: "2027-01-01T03:00:00Z", assets: [pieza("v9", "IceGloo.apk", 3e6, "viejo"), pieza("v9", "IceGloo.ipa", 7e6, "ccc")] },
+  { name: "IceGloo 10", published_at: "2027-01-01T12:00:00Z", assets: [pieza("v10", "IceGloo.apk", 4_200_000, "aaa"), pieza("v10", "IceGloo-Setup.exe", 60_000_000, "bbb")] }
+];
 test("la portada lleva a la descarga, con las dos versiones y sus datos", async () => {
-  const p = await abrir("", { versiones: ULTIMA }); await p.titulo("Descarga IceGloo"); assert.equal(p.pagina.url(), base + "descargar.html");
-  for (const [sistema, archivo] of [["Android", "IceGloo.apk"], ["Windows", "IceGloo-Setup.exe"]])
-    assert.equal(await p.pagina.getByRole("link", { name: "Descargar para " + sistema }).getAttribute("href"), "https://github.com/luisjadiel446-pk/IceGloo-App/releases/latest/download/" + archivo);
-  await p.pagina.getByText("60 MB").waitFor(); await p.pagina.getByText("Comprobar que").click(); await p.pagina.getByText("bbb").waitFor(); await p.pagina.getByText("IceGloo 9, del 1 de enero de 2027").waitFor();
+  const p = await abrir("", { versiones: VERSIONES }); await p.titulo("Descarga IceGloo"); assert.equal(p.pagina.url(), base + "descargar.html");
+  await p.pagina.getByText("60 MB").waitFor(); await p.pagina.getByText("Comprobar que").click(); await p.pagina.getByText("bbb").waitFor(); await p.pagina.getByText("IceGloo 10, del 1 de enero de 2027").waitFor();
+  for (const [sistema, archivo] of [["Android", "v10/IceGloo.apk"], ["Windows", "v10/IceGloo-Setup.exe"], ["iPhone", "v9/IceGloo.ipa"]])
+    assert.equal(await p.pagina.getByRole("link", { name: "Descargar para " + sistema }).getAttribute("href"), "https://github.com/luisjadiel446-pk/IceGloo-App/releases/download/" + archivo);
   for (const width of [320, 768, 1440]) { await p.pagina.setViewportSize({ width, height: 800 }); assert.ok(await p.pagina.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); }
   assert.deepEqual(p.fallos, []);
 });
 test("sin datos de GitHub la descarga sigue funcionando", async () => {
-  const p = await abrir("descargar.html", { versiones: {} }); await p.titulo("Descarga IceGloo"); await p.pagina.getByText("3 MB").waitFor(); assert.deepEqual(p.fallos, []);
+  const p = await abrir("descargar.html", { versiones: {} }); await p.titulo("Descarga IceGloo"); await p.pagina.getByText("3 MB").waitFor();
+  for (const [sistema, archivo] of [["Android", "latest/download/IceGloo.apk"], ["Windows", "latest/download/IceGloo-Setup.exe"]])
+    assert.equal(await p.pagina.getByRole("link", { name: "Descargar para " + sistema }).getAttribute("href"), "https://github.com/luisjadiel446-pk/IceGloo-App/releases/" + archivo);
+  assert.deepEqual(p.fallos, []);
 });
 
 test("el código de Google vuelve a la app y no se queda en la dirección", async () => {
