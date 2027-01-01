@@ -185,7 +185,9 @@ test("retira lo que la versión web dejó en el navegador", async () => {
     localStorage.setItem("icegloo-auth-session", "{}"); localStorage.setItem("otra", "1");
     await caches.open("icegloo-shell-2.0.0"); await caches.open("de-otro"); await navigator.serviceWorker.register("./sw.js");
   });
-  await pagina.waitForFunction(async () => !(await caches.keys()).includes("icegloo-shell-2.0.0") && !(await navigator.serviceWorker.getRegistrations()).length);
+  const queda = () => pagina.evaluate(async () => (await caches.keys()).includes("icegloo-shell-2.0.0") || (await navigator.serviceWorker.getRegistrations()).length > 0);
+  for (let i = 0; i < 50 && await queda(); i += 1) await pagina.waitForTimeout(100);
+  assert.equal(await queda(), false);
   await pagina.reload();
   assert.deepEqual(await pagina.evaluate(async () => [Object.keys(localStorage), await caches.keys()]), [["otra"], ["de-otro"]]);
   await contexto.close();
