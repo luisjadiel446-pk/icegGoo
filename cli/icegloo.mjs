@@ -23,11 +23,11 @@ const HELP = `IceGloo en la terminal
   icegloo create <nombre>      Crea un proyecto vacío
   icegloo clone <proyecto> [carpeta]
   icegloo status               Qué cambiaste
-  icegloo pull                 Trae los cambios de la web
+  icegloo pull                 Trae los cambios de IceGloo
   icegloo push                 Sube tus cambios
   icegloo publish <título>     Publica el proyecto en la Store
-  icegloo rm <archivo>         Borra un archivo aquí y en la web
-  icegloo mv <actual> <nuevo>  Renombra un archivo aquí y en la web
+  icegloo rm <archivo>         Borra un archivo aquí y en IceGloo
+  icegloo mv <actual> <nuevo>  Renombra un archivo aquí y en IceGloo
   icegloo apk <archivo.apk> <título>   Publica un APK en la Store
   icegloo chat                 Lee el chat del equipo
   icegloo send <mensaje>       Escribe en el chat del equipo
@@ -219,7 +219,7 @@ async function clone(query, target) {
   const root = await realpath(dir);
   const meta = { project_id: project.id, name: project.name, files: {} };
   for (const [name, content] of Object.entries(await remoteFiles(project.id))) {
-    if (content === null) { meta.files[name] = "binario"; say("Binario, se queda en la web: " + name); continue; }
+    if (content === null) { meta.files[name] = "binario"; say("Binario, se queda en IceGloo: " + name); continue; }
     await put(root, name, content);
     meta.files[name] = hash(content);
   }
@@ -232,7 +232,7 @@ async function status() {
   const { changed, missing, skipped } = await changes(dir, meta);
   say("Proyecto: " + meta.name);
   for (const file of changed) say((file.fresh ? "nuevo:      " : "modificado: ") + file.name);
-  for (const name of missing) say("borrado aquí (en la web sigue): " + name);
+  for (const name of missing) say("borrado aquí (en IceGloo sigue): " + name);
   for (const name of skipped) say("no se puede subir: " + name);
   if (!changed.length && !missing.length) say("Sin cambios.");
 }
@@ -252,7 +252,7 @@ async function pull() {
       say("actualizado: " + name);
     } else {
       await replace((await inside(dir, name)) + ".remoto", content);
-      say(`CONFLICTO: ${name}. La versión de la web quedó en ${name}.remoto; junta los cambios y haz push.`);
+      say(`CONFLICTO: ${name}. La versión de IceGloo quedó en ${name}.remoto; junta los cambios y haz push.`);
     }
     meta.files[name] = theirs;
     count += 1;
@@ -260,7 +260,7 @@ async function pull() {
   for (const name of Object.keys(meta.files)) {
     if (name in remote) continue;
     delete meta.files[name];
-    say("borrado en la web (tu copia se queda): " + name);
+    say("borrado en IceGloo (tu copia se queda): " + name);
     count += 1;
   }
   await saveMeta(dir, meta);
@@ -271,16 +271,16 @@ async function push() {
   const { dir, meta } = await findRoot();
   const { changed, missing, skipped } = await changes(dir, meta);
   for (const name of skipped) say("no se puede subir: " + name);
-  for (const name of missing) say("borrado solo aquí (para borrarlo en la web: icegloo rm " + name + ")");
+  for (const name of missing) say("borrado solo aquí (para borrarlo en IceGloo: icegloo rm " + name + ")");
   if (!changed.length) return say("No hay nada que subir.");
-  // Si la web cambió desde tu último pull, no se sube nada.
+  // Si IceGloo cambió desde tu último pull, no se sube nada.
   const project = await tool("read_project", { project_id: meta.project_id });
   const exists = new Set(project.files.map((file) => file.path));
   for (const file of changed) {
     if (!exists.has(file.name)) continue;
     const theirs = (await tool("read_file", { project_id: meta.project_id, path: file.name })).content;
     if (theirs === file.content) continue;
-    if (typeof theirs !== "string" || hash(theirs) !== meta.files[file.name]) throw new Fail(`${file.name} cambió en la web. Primero: icegloo pull`);
+    if (typeof theirs !== "string" || hash(theirs) !== meta.files[file.name]) throw new Fail(`${file.name} cambió en IceGloo. Primero: icegloo pull`);
   }
   for (const file of changed) {
     await tool("write_file", { project_id: meta.project_id, path: file.name, content: file.content });
@@ -300,10 +300,10 @@ async function projectName(dir, typed) {
   return name;
 }
 
-// Antes de borrar o renombrar: que la web no tenga cambios que no has visto.
+// Antes de borrar o renombrar: que IceGloo no tenga cambios que no has visto.
 async function unchanged(meta, name) {
   const theirs = (await tool("read_file", { project_id: meta.project_id, path: name })).content;
-  if (meta.files[name] !== "binario" && (typeof theirs !== "string" || hash(theirs) !== meta.files[name])) throw new Fail(`${name} cambió en la web o no lo tienes. Primero: icegloo pull`);
+  if (meta.files[name] !== "binario" && (typeof theirs !== "string" || hash(theirs) !== meta.files[name])) throw new Fail(`${name} cambió en IceGloo o no lo tienes. Primero: icegloo pull`);
 }
 
 async function remove(typed) {
@@ -314,7 +314,7 @@ async function remove(typed) {
   const file = await inside(dir, name);
   const content = await local(dir, name);
   const edited = content !== null && meta.files[name] !== "binario" && hash(content) !== meta.files[name];
-  if (!await yes(`¿Borrar ${name} aquí y en la web?` + (edited ? " Tienes cambios sin subir que se perderán." : ""))) return say("No se borró.");
+  if (!await yes(`¿Borrar ${name} aquí y en IceGloo?` + (edited ? " Tienes cambios sin subir que se perderán." : ""))) return say("No se borró.");
   await tool("delete_file", { project_id: meta.project_id, path: name });
   await rm(file, { force: true });
   delete meta.files[name];

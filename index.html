@@ -3,571 +3,91 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b0d10">
-  <meta name="description" content="IceGloo: tu espacio digital, con acceso protegido.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; img-src 'self' data: blob: https:; style-src 'self'; style-src-attr 'unsafe-inline'; script-src 'self'; connect-src 'self' https://api.github.com https://ptwlwzbhjwdrreeyiisu.supabase.co https://uwqmmnlxapcxejtnnhzs.supabase.co wss://uwqmmnlxapcxejtnnhzs.supabase.co; frame-src 'self'; font-src 'self'; manifest-src 'self'; worker-src 'self'">
-  <link rel="icon" type="image/png" sizes="192x192" href="assets/icegloo-icon-192.png">
-  <link rel="apple-touch-icon" href="assets/icegloo-icon-192.png">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/acceso.css">
-  <link rel="stylesheet" href="vendor/codemirror.css">
-  <link rel="stylesheet" href="css/app.css">
-  <title>IceGloo — Tu espacio empieza aquí</title>
-  <script defer src="vendor/supabase.js"></script>
-  <script defer src="vendor/codemirror.js"></script>
-  <script defer src="js/config.js"></script>
-  <script defer src="js/plataforma.js"></script>
-  <script defer src="js/ui.js"></script>
-  <script defer src="js/sandbox.js"></script>
-  <script defer src="js/vivo.js"></script>
-  <script defer src="js/store.js"></script>
-  <script defer src="js/conectores.js"></script>
-  <script defer src="js/mcp.js"></script>
-  <script defer src="js/secciones.js"></script>
-  <script defer src="js/grupos.js"></script>
-  <script defer src="js/admin.js"></script>
-  <script defer src="js/apk.js"></script>
-  <script defer src="js/termux.js"></script>
-  <script defer src="js/paginas.js"></script>
-  <script defer src="js/ice-code.js"></script>
-  <script defer src="js/app.js"></script>
+  <meta name="theme-color" content="#08090b">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="IceGloo es una app para Android y Windows: crea páginas y juegos, trabaja en equipo con tus IA y publícalos en la Store.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://uwqmmnlxapcxejtnnhzs.supabase.co; connect-src https://uwqmmnlxapcxejtnnhzs.supabase.co https://api.github.com; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="assets/icegloo-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="pagina.css">
+  <title>IceGloo</title>
+  <script defer src="pagina.js"></script>
 </head>
 <body>
-  <svg class="sprite" aria-hidden="true">
-    <symbol id="logo" viewBox="0 0 356.3 104"><g transform="translate(8, 7) scale(0.75)"><g><path d="M23,50 L36,30 L44,35 L58,10 L78,29 L95,45 L66,55 Z" fill="#0284C7"/><polygon points="23,50 36,30 44,35 41,52" fill="#67E8F9"/><polygon points="41,52 44,35 58,10 59,38 66,55" fill="#22D3EE"/><polygon points="58,10 78,29 59,38" fill="#0EA5E9"/><polygon points="59,38 78,29 95,45 66,55" fill="#0284C7"/></g><g><path d="M16,59 L66,65 L103,52.5 L86,81 L52,112 L32,86 Z" fill="#4C1D95"/><polygon points="16,59 66,65 59,91 32,86" fill="#A855F7"/><polygon points="66,65 103,52.5 86,81 59,91" fill="#7E22CE"/><polygon points="32,86 59,91 52,112" fill="#6B21A8"/><polygon points="59,91 86,81 52,112" fill="#4C1D95"/></g></g><g fill="currentColor" fill-rule="evenodd"><path d="M112.0,35.0 H119.2 V69.0 H112.0 Z"/><path d="M115.6,18.35 A4.05,4.05 0 1 1 115.6,26.45 A4.05,4.05 0 1 1 115.6,18.35 Z"/><path d="M159.14,40.56 A17.8,17.8 0 1 0 159.14,63.44 L153.62,58.81 A10.6,10.6 0 1 1 153.62,45.19 Z"/><path d="M201.69,55.0 A17.8,17.8 0 1 0 198.54,62.46 L192.72,58.23 A10.6,10.6 0 0 1 173.97,55.0 H201.69 Z M194.31,49.0 H173.97 A10.6,10.6 0 0 1 194.31,49.0 Z"/><path d="M238.09,35.0 H245.29 V68.0 A17.8,17.8 0 0 1 215.13,80.8 L220.13,75.63 A10.6,10.6 0 0 0 238.09,68.0 V66.3 A17.8,17.8 0 1 1 238.09,37.7 Z M227.49,41.4 A10.6,10.6 0 1 0 227.49,62.6 A10.6,10.6 0 1 0 227.49,41.4 Z"/><path d="M253.09,18.5 H260.29 V69.0 H253.09 Z"/><path d="M284.89,34.2 A17.8,17.8 0 1 1 284.89,69.8 A17.8,17.8 0 1 1 284.89,34.2 Z M284.89,41.4 A10.6,10.6 0 1 0 284.89,62.6 A10.6,10.6 0 1 0 284.89,41.4 Z"/><path d="M326.49,34.2 A17.8,17.8 0 1 1 326.49,69.8 A17.8,17.8 0 1 1 326.49,34.2 Z M326.49,41.4 A10.6,10.6 0 1 0 326.49,62.6 A10.6,10.6 0 1 0 326.49,41.4 Z"/></g></symbol>
-    <symbol id="i-inicio" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></symbol>
-    <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 9h16v11H4zM3 9l2-5h14l2 5"/></symbol>
-    <symbol id="i-studio" viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></symbol>
-    <symbol id="i-groups" viewBox="0 0 24 24"><path d="M8 11a3 3 0 100-6 3 3 0 000 6zM16 11a3 3 0 100-6M3 19c0-6 10-6 10 0M15 14c4 0 6 2 6 5"/></symbol>
-    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
-    <symbol id="i-termux" viewBox="0 0 24 24"><path d="M4 6l6 6-6 6M12 19h8"/></symbol>
-    <symbol id="i-mcp" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 01-12 0zM12 17v4"/></symbol>
-    <symbol id="i-team" viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-8 14-8 14 0M17 5a3 3 0 010 6M22 20c0-4-2-5-4-6"/></symbol>
-    <symbol id="i-library" viewBox="0 0 24 24"><path d="M5 4v16M10 4v16M14 5l5 14"/></symbol>
-    <symbol id="i-analytics" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
-    <symbol id="i-history" viewBox="0 0 24 24"><path d="M12 7v5l4 2M3 12a9 9 0 109-9 9 9 0 00-8 5M4 3v5h5"/></symbol>
-    <symbol id="i-news" viewBox="0 0 24 24"><path d="M4 10v4h4l8 5V5l-8 5zM19 9v6"/></symbol>
-    <symbol id="i-account" viewBox="0 0 24 24"><path d="M12 11a4 4 0 100-8 4 4 0 000 8zM4 21c0-8 16-8 16 0"/></symbol>
-    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 9a3 3 0 100 6 3 3 0 000-6zM12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></symbol>
-    <symbol id="i-admin" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></symbol>
-  </svg>
+  <main>
+    <p class="marca"><img src="assets/icegloo-mark.svg" alt="" width="40" height="40"> IceGloo</p>
 
-  <div class="shell">
-    <main class="main-grid">
-      <section class="intro" aria-labelledby="intro-title">
-        <header class="lp-top"><a href="./"><svg class="wordmark" role="img" aria-label="IceGloo"><use href="#logo"/></svg></a><span class="pill">v<span id="landingVersion"></span></span>
-          <p class="lp-tags"><span class="pill">Studio</span><span class="pill">Store</span><span class="pill">Conectores</span></p></header>
-        <div class="lp-hero">
-          <h1 id="intro-title"><span class="reveal">De la idea al proyecto.</span><span class="reveal accent">Todo en tu IceGloo.</span></h1>
-          <p>La plataforma todo en uno para creadores, agencias y equipos de desarrollo. Construye, conecta y publica con IA.</p>
-          <div class="lp-cta"><button type="button" class="btn btn--main" data-mode="register">Comenzar gratis →</button><a id="landingDownload" class="btn" hidden>Descargar la app</a></div>
-        </div>
-        <div class="lp-mock" aria-hidden="true"><div class="m-bar"><svg class="wordmark" role="img" aria-label="IceGloo"><use href="#logo"/></svg></div>
-          <div class="m-files"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="m-main"><i></i><i></i><div><b></b><b></b><b></b></div><u></u><u></u><u></u></div><div class="m-chat"><i></i><i></i><i></i></div></div>
-      </section>
+    <section id="inicio">
+      <h1>Crea, comparte y trabaja con tus IA</h1>
+      <p>IceGloo es una app para Android y Windows. Haz páginas y juegos, únete a grupos y publica en la Store.</p>
+    </section>
 
-      <section class="auth-card" aria-label="Acceso a IceGloo">
-        <div class="lp-brand"><img src="assets/icegloo-mark.svg" alt=""><span class="pill">ICEGLOO AUTH</span></div>
+    <section id="cargando" hidden><p role="status">Un momento…</p></section>
 
-        <div id="returnToApp" class="return-box" hidden>
-          <h2>Ya casi está.</h2>
-          <p>Vuelve a la app de IceGloo para terminar de entrar.</p>
-          <a id="returnToAppLink" class="primary-button" href="./">Abrir IceGloo</a>
-        </div>
-        <div id="authPanel">
-          <div class="auth-heading">
-            <h2 id="authTitle">Bienvenido a IceGloo</h2>
-            <p id="authSubtitle">Inicia sesión para acceder a tu espacio de trabajo</p>
-          </div>
+    <section id="volver" hidden>
+      <h1>Vuelve a IceGloo</h1>
+      <p>Ya elegiste tu cuenta de Google. Si la app no se abre sola, pulsa el botón.</p>
+      <a id="volverEnlace" class="boton">Abrir IceGloo</a>
+    </section>
 
-          <div class="auth-tabs" aria-label="Tipo de acceso">
-            <button class="auth-tab is-active" type="button" aria-pressed="true" data-mode="login">Iniciar sesión</button>
-            <button class="auth-tab" type="button" aria-pressed="false" data-mode="register">Crear cuenta</button>
-          </div>
+    <section id="mensaje" hidden>
+      <h1 id="mensajeTitulo"></h1>
+      <p id="mensajeTexto" role="status"></p>
+      <a id="mensajeEnlace" class="boton" hidden></a>
+    </section>
 
-          <button id="googleOAuthButton" class="google-button" type="button">
-            <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.7-.4-4H24v7.6h11a9.4 9.4 0 0 1-4.1 6.2l6.3 4.9c3.7-3.4 6.4-8.4 6.4-14.7Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.4-4.8l-6.3-4.9c-1.8 1.2-4.1 2-7.1 2-5.4 0-10-3.7-11.6-8.7l-6.5 5C9.2 39.3 16 44 24 44Z"/><path fill="#FBBC05" d="M12.4 27.6a12 12 0 0 1 0-7.2l-6.5-5a20 20 0 0 0 0 17.2l6.5-5Z"/><path fill="#EA4335" d="M24 11.7c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.8 29.5 4 24 4 16 4 9.2 8.7 5.9 15.4l6.5 5C14 15.4 18.6 11.7 24 11.7Z"/></svg>
-            <span>Continuar con Google</span>
-          </button>
-          <div id="oauthDivider" class="oauth-divider" role="separator"><span>o continuar con correo electrónico</span></div>
+    <section id="ficha" hidden>
+      <img id="fichaImagen" class="icono" alt="" hidden>
+      <h1 id="fichaTitulo"></h1>
+      <p id="fichaTexto" class="texto"></p>
+      <a id="fichaEnlace" class="boton">Abrir en IceGloo</a>
+      <p class="menor">Si no pasa nada al pulsar, es que aún no tienes la app o necesitas la última versión.</p>
+    </section>
 
-          <form id="loginForm" class="auth-form" novalidate>
-            <div class="field">
-              <label for="loginEmail">Correo o cuenta</label>
-              <div class="input-wrap">
-                <input id="loginEmail" name="email" type="text" inputmode="email" autocapitalize="none" spellcheck="false" autocomplete="username" placeholder="nombre@empresa.com" required maxlength="254">
-              </div>
-            </div>
-            <div class="field">
-              <div class="label-row"><label for="loginPassword">Contraseña</label><button class="text-link" type="button" data-mode="recover">¿Olvidaste tu contraseña?</button></div>
-              <div class="input-wrap">
-                <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Tu contraseña" required>
-                <button class="password-toggle" type="button" data-password-target="loginPassword" aria-label="Mostrar contraseña" aria-pressed="false">Mostrar</button>
-              </div>
-            </div>
-            <button class="primary-button" type="submit"><span>Entrar a mi espacio</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          </form>
-
-          <form id="registerForm" class="auth-form" hidden novalidate>
-            <div class="field">
-              <label for="registerUsername">Nombre de usuario</label>
-              <div class="input-wrap">
-                <input id="registerUsername" name="username" type="text" autocomplete="username" placeholder="tu_nombre" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_.]{3,20}">
-              </div>
-              <small class="field-hint">De 3 a 20 letras, números, punto o guion bajo.</small>
-            </div>
-            <div class="field">
-              <label for="registerEmail">Correo electrónico</label>
-              <div class="input-wrap">
-                <input id="registerEmail" name="email" type="email" autocomplete="email" placeholder="tu@correo.com" required maxlength="254">
-              </div>
-            </div>
-            <div class="field">
-              <label for="registerPassword">Crea una contraseña</label>
-              <div class="input-wrap">
-                <input id="registerPassword" name="password" type="password" autocomplete="new-password" placeholder="Al menos 12 caracteres" minlength="12" required>
-                <button class="password-toggle" type="button" data-password-target="registerPassword" aria-label="Mostrar contraseña" aria-pressed="false">Mostrar</button>
-              </div>
-              <small class="field-hint">Usa 12 caracteres o más. No reutilices una contraseña de otro sitio.</small>
-            </div>
-            <button class="primary-button" type="submit"><span>Crear mi cuenta</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          </form>
-
-          <form id="recoverForm" class="auth-form" hidden novalidate>
-            <div class="field">
-              <label for="recoverEmail">Correo de tu cuenta</label>
-              <div class="input-wrap">
-                <input id="recoverEmail" name="email" type="email" autocomplete="email" placeholder="tu@correo.com" required maxlength="254">
-              </div>
-            </div>
-            <button class="primary-button" type="submit"><span>Enviar enlace de recuperación</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            <button class="secondary-link" type="button" data-mode="login">Volver a iniciar sesión</button>
-          </form>
-
-          <form id="updatePasswordForm" class="auth-form" hidden novalidate>
-            <div class="field">
-              <label for="newPassword">Nueva contraseña</label>
-              <div class="input-wrap">
-                <input id="newPassword" name="password" type="password" autocomplete="new-password" placeholder="Al menos 12 caracteres" minlength="12" required>
-                <button class="password-toggle" type="button" data-password-target="newPassword" aria-label="Mostrar contraseña" aria-pressed="false">Mostrar</button>
-              </div>
-              <small class="field-hint">Elige una contraseña nueva de al menos 12 caracteres.</small>
-            </div>
-            <button class="primary-button" type="submit"><span>Guardar contraseña nueva</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          </form>
-
-
-          <p id="authStatus" class="form-status" role="status" aria-live="polite" aria-atomic="true"></p>
-          <p id="rememberRow" class="lp-row"><label><input type="checkbox" id="rememberMe" checked> Mantener sesión iniciada</label></p>
-          <p class="auth-privacy">Conexión segura con Supabase Auth. IceGloo no guarda tu contraseña.</p>
-        </div>
-
-      </section>
-    </main>
-
-  </div>
-  <div id="app" hidden>
-    <header class="apptop">
-      <span class="apptop-brand"><svg class="wordmark" role="img" aria-label="IceGloo"><use href="#logo"/></svg></span>
-      <span id="crumb" class="desk"></span>
-      <input id="topSearch" class="input" type="search" placeholder="Buscar en IceGloo..." aria-label="Buscar en IceGloo">
-      <div class="apptop-actions">
-        <span id="net" role="status"></span>
-        <button id="themeButton" class="icon-btn desk" type="button" aria-label="Cambiar tema">☀</button>
-        <button id="userButton" class="user-btn desk" type="button"><span id="userAvatar" class="avatar"></span><span id="userName"></span> ⌄</button>
-        <button id="newTop" class="btn btn--main desk" type="button">+ Nuevo proyecto</button>
-        <button id="topRun" class="btn btn--main phone" type="button">▷ Ejecutar</button>
-        <button id="menuButton" class="btn phone" type="button" aria-expanded="false">☰ Menú</button>
-      </div>
-    </header>
-    <nav class="nav" aria-label="Secciones">
-      <svg class="wordmark nav-logo" role="img" aria-label="IceGloo"><use href="#logo"/></svg>
-      <button type="button" data-view="inicio"><svg class="ni" aria-hidden="true"><use href="#i-inicio"/></svg>Inicio</button>
-      <button type="button" data-view="store"><svg class="ni" aria-hidden="true"><use href="#i-store"/></svg>Store</button>
-      <button type="button" data-view="studio"><svg class="ni" aria-hidden="true"><use href="#i-studio"/></svg>Studio</button>
-      <button type="button" data-view="groups"><svg class="ni" aria-hidden="true"><use href="#i-groups"/></svg>Grupos</button>
-      <button type="button" data-view="chat"><svg class="ni" aria-hidden="true"><use href="#i-chat"/></svg>Chat IA</button>
-      <button type="button" data-view="termux"><svg class="ni" aria-hidden="true"><use href="#i-termux"/></svg>Terminal Termux</button>
-      <button type="button" data-view="mcp"><svg class="ni" aria-hidden="true"><use href="#i-mcp"/></svg>Conectores</button>
-      <button type="button" data-view="team"><svg class="ni" aria-hidden="true"><use href="#i-team"/></svg>Colaborar</button>
-      <button type="button" data-view="library"><svg class="ni" aria-hidden="true"><use href="#i-library"/></svg>Biblioteca</button>
-      <button type="button" data-view="analytics"><svg class="ni" aria-hidden="true"><use href="#i-analytics"/></svg>Analíticas</button>
-      <button type="button" data-view="history"><svg class="ni" aria-hidden="true"><use href="#i-history"/></svg>Historial</button>
-      <button type="button" data-view="news"><svg class="ni" aria-hidden="true"><use href="#i-news"/></svg>Novedades</button>
-      <button type="button" data-view="account"><svg class="ni" aria-hidden="true"><use href="#i-account"/></svg>Cuenta</button>
-      <button type="button" data-view="settings"><svg class="ni" aria-hidden="true"><use href="#i-settings"/></svg>Ajustes</button>
-      <button type="button" data-view="admin" id="adminNav" hidden><svg class="ni" aria-hidden="true"><use href="#i-admin"/></svg>Administración</button>
-    </nav>
-    <nav class="bottombar" aria-label="Accesos">
-      <button type="button" data-view="inicio"><svg class="ni" aria-hidden="true"><use href="#i-inicio"/></svg>Inicio</button>
-      <button type="button" data-view="store"><svg class="ni" aria-hidden="true"><use href="#i-store"/></svg>Store</button>
-      <button type="button" data-view="studio"><svg class="ni" aria-hidden="true"><use href="#i-studio"/></svg>Studio</button>
-      <button type="button" data-view="termux"><svg class="ni" aria-hidden="true"><use href="#i-termux"/></svg>Termux</button>
-      <button type="button" data-view="groups"><svg class="ni" aria-hidden="true"><use href="#i-groups"/></svg>Grupos</button>
-    </nav>
-    <main class="content">
-      <div id="updateNotice" class="box update-notice" role="status" hidden>
-        <span id="updateText"></span><button id="updateButton" class="btn btn--main" type="button">Actualizar</button>
-      </div>
-
-      <section id="inicioView" class="view" hidden></section>
-
-      <section id="storeView" class="view" hidden>
-        <div class="store-hero">
-          <div><h2>IceGloo Store</h2><p class="muted">Explora, gestiona y publica tus páginas, juegos y programas en un solo lugar.</p></div>
-          <button id="uploadApkButton" class="btn btn--main" type="button">+ Subir APK</button>
-          <div id="storeTabs" class="files" role="group" aria-label="Apartados">
-            <button type="button" class="file-chip" data-tab="all">Todos</button>
-            <button type="button" class="file-chip" data-tab="web">Páginas</button>
-            <button type="button" class="file-chip" data-tab="juego">Juegos</button>
-            <button type="button" class="file-chip" data-tab="apk">APK</button>
-            <button type="button" class="file-chip" data-tab="windows">Windows</button>
-            <button type="button" class="file-chip" data-tab="mine">Mis publicaciones</button>
-          </div>
-          <input id="storeSearch" class="input" type="search" placeholder="Buscar…" aria-label="Buscar en la Store">
-        </div>
-        <p id="storeStatus" class="muted" role="status"></p>
-        <div id="storeList" class="store-grid"></div>
-      </section>
-
-      <section id="studioView" class="view" hidden>
-        <div class="studio-head">
-          <h2>Studio Editor</h2>
-          <button id="teamPill" class="team-pill" type="button" hidden></button>
-          <button id="publishButton" class="btn btn--main" type="button">⇪ Publicar</button>
-          <button id="apkButton" class="btn" type="button">📱 APK</button>
-          <button id="windowsButton" class="btn" type="button">💻 Windows</button>
-          <button id="teamButton" class="btn desk" type="button">👤+ Invitar</button>
-          <select id="projectSelect" class="input" aria-label="Proyecto"></select>
-          <details id="projectMenu" class="menu">
-            <summary class="btn" aria-label="Opciones del proyecto">⋯</summary>
-            <div class="menu-list">
-              <label>Nombre<input id="projectName" class="input" type="text" maxlength="80"></label>
-              <label>Archivo principal ★<select id="mainSelect" class="input"></select></label>
-              <button id="newProjectButton" class="btn" type="button">+ Proyecto</button>
-              <button id="newTeamButton" class="btn" type="button">+ Proyecto Team</button>
-              <button id="duplicateProjectButton" class="btn" type="button">Duplicar</button>
-              <button id="deleteProjectButton" class="btn btn--danger" type="button">Eliminar proyecto</button>
-            </div>
-          </details>
-        </div>
-        <div class="studio-grid">
-          <aside id="explorer" aria-label="Explorador">
-            <div class="explorer-head"><span>EXPLORADOR</span>
-              <button id="newFileButton" class="icon-btn" type="button" title="Nuevo archivo" aria-label="Nuevo archivo">＋</button>
-              <label class="icon-btn" title="Importar">⇧<input id="importInput" type="file" multiple hidden></label>
-              <button id="renameFileButton" class="icon-btn" type="button" title="Renombrar" aria-label="Renombrar">✎</button>
-              <button id="deleteFileButton" class="icon-btn" type="button" title="Borrar" aria-label="Borrar archivo">🗑</button>
-            </div>
-            <div id="fileList"></div>
-          </aside>
-          <div class="editor-col">
-            <div class="tabbar">
-              <button id="explorerToggle" class="icon-btn phone" type="button" aria-label="Archivos" aria-expanded="false">🗂</button>
-              <div id="openTabs"></div>
-              <span id="saveState" role="status"></span>
-              <button id="runButton" class="btn btn--main desk" type="button">▶ Ejecutar</button>
-            </div>
-            <div id="codeEditor" aria-label="Editor de código"></div>
-            <div class="bottom-panel">
-              <button id="historyButton" class="bottom-tab" type="button">🕘 Historial</button>
-              <div id="historyBox" hidden><p id="historyStatus" class="muted" role="status"></p><ul id="historyList" class="tool-list"></ul></div>
-            </div>
-          </div>
-          <section id="livePane" aria-label="Vista previa en vivo">
-            <div class="live-head"><span>Vista previa en vivo</span><button id="liveReload" class="icon-btn" type="button" aria-label="Recargar vista previa">⟳</button></div>
-            <div class="live-frame glow"><div id="liveBox"></div></div>
-          </section>
-          <div id="studioDock"></div>
-        </div>
-      </section>
-
-      <section id="chatView" class="view" hidden>
-        <div id="chatDock">
-          <div class="dock-title">IceGloo IA / Colaboración</div>
-          <div class="dock-bar">
-            <label class="ai-project">Proyecto de la IA <select id="aiProject" class="input"></select></label>
-            <button id="panelButton" class="btn" type="button" aria-expanded="false">⚙ <span class="desk">Opciones del Chat</span><span class="phone">Panel del Chat</span></button>
-          </div>
-          <button id="aiHere" class="btn btn--main" type="button" hidden></button>
-          <div id="chatPanel" role="group" aria-label="Panel del Chat" hidden>
-            <div class="panel-head phone"><strong>⚙ Panel del Chat</strong><button id="panelClose" type="button" aria-label="Cerrar">✕</button></div>
-            <details class="box" id="teamBox">
-          <summary>Equipo de IA</summary>
-          <p class="muted">Elige la coordinadora: ella reparte los roles. Las IA aparecen aquí al conectarlas en la sección Conectores.</p>
-          <p id="teamStatus" class="muted" role="status"></p>
-          <div id="teamList"></div>
-        </details>
-        <details class="box" id="taskBox">
-          <summary>Tareas</summary>
-          <form id="taskForm" class="row"><input id="taskTitle" class="input" type="text" maxlength="200" placeholder="Nueva tarea" aria-label="Nueva tarea"><button class="btn" type="submit">Añadir</button></form>
-          <p id="taskStatus" class="muted" role="status"></p>
-          <div id="taskList"></div>
-        </details>
-        <details class="box" id="memoryBox">
-          <summary>Memoria del equipo</summary>
-          <form id="memoryForm">
-            <label>Resumen<textarea id="memorySummary" class="input" rows="3" maxlength="4000"></textarea></label>
-            <label>Terminado<textarea id="memoryDone" class="input" rows="3" maxlength="4000"></textarea></label>
-            <label>Pendiente<textarea id="memoryPending" class="input" rows="3" maxlength="4000"></textarea></label>
-            <div class="row"><button class="btn" type="submit">Guardar memoria</button><span id="memoryStatus" class="muted" role="status"></span></div>
-          </form>
-        </details>
-          <button id="panelCollab" class="btn" type="button">👥 Sesión de Colaboración</button>
-            <button id="chatClear" class="btn btn--danger" type="button">🗑 Borrar chat</button>
-          </div>
-          <div id="chatMain">
-          <strong>Chat del equipo</strong>
-          <p class="muted">Llama a las IA por API con @Nombre o @todos. A las de MCP cópiales su instrucción en Equipo de IA.</p>
-          <div id="chatList" aria-live="polite"></div>
-          <span id="chatStatus" class="muted" role="status"></span>
-          <div id="mentionMenu" hidden></div>
-          <form id="chatForm"><button id="mentionButton" class="btn" type="button" aria-label="Mencionar a una IA" aria-expanded="false">+</button><textarea id="chatInput" class="input" rows="2" maxlength="4000" placeholder="Escribe al equipo..." aria-label="Mensaje"></textarea><button id="chatSend" class="btn btn--main" type="submit">Enviar</button></form>
-        </div>
-        </div>
-      </section>
-
-      <section id="termuxView" class="view" hidden>
-        <header class="page-head"><div><h2>Terminal Termux</h2><p class="muted">Tus IA trabajan en tu equipo, con tu permiso.</p></div><p id="termuxState" role="status"></p></header>
-        <div id="termuxAsks"></div>
-        <pre id="termuxLog" class="screen" aria-label="Últimos comandos"></pre>
-        <div class="box" id="termBox">
-          <h2>Conectar tu terminal (Termux)</h2>
-          <p class="muted">Tus IA podrán pedir comandos en tu teléfono. Tú apruebas cada uno.</p>
-          <ol id="termSteps" class="steps"></ol>
-          <details><summary>Más comandos</summary><dl id="termMore" class="commands"></dl></details>
-        </div>
-      </section>
-
-      <section id="mcpView" class="view" hidden>
-        <header class="page-head"><div><h2>Conectores e IA</h2><p class="muted">Conecta tus IA por MCP o con la clave de tu proveedor.</p></div></header>
-        <div class="box con-wide glow" id="linkBox">
-          <h2>Conectar una IA a tu IceGloo</h2>
-          <p class="muted">Añade esta dirección como conector MCP en tu IA. Te pedirá iniciar sesión en IceGloo y elegir los permisos.</p>
-          <div class="con-url"><input id="linkUrl" class="input" type="text" readonly aria-label="Dirección del conector" value="https://ptwlwzbhjwdrreeyiisu.supabase.co/functions/v1/icegloo"><button id="linkCopy" class="btn btn--main" type="button">Copiar</button></div>
-          <h3>Apps con acceso</h3>
-          <p id="linkStatus" class="muted" role="status"></p>
-          <ul id="linkList" class="app-grid"></ul>
-        </div>
-        <div id="providers" class="providers con-wide"></div>
-        <div class="box con-wide" id="guideBox">
-          <h2>Atajos para conectar</h2>
-          <p class="muted">Toca tu IA y sigue los pasos.</p>
-          <div id="guideTiles" class="tiles"></div>
-          <div id="guidePanel" class="guide" hidden></div>
-        </div>
-        <div class="box" id="agentBox">
-          <h2>IA por API</h2>
-          <p id="apiStatus" class="muted" role="status"></p>
-          <div id="apiList"></div>
-            <form id="agentForm" novalidate>
-              <p class="muted">Responden solas en el chat. Tu proveedor puede cobrar cada respuesta. La clave se guarda cifrada y no se vuelve a mostrar.</p>
-              <label>Nombre<input id="agentName" class="input" type="text" maxlength="40" autocomplete="off"></label>
-              <label>Proveedor<select id="agentProvider" class="input"><option value="gemini">Google Gemini</option><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="openrouter">OpenRouter</option><option value="groq">Groq</option></select></label>
-              <label>Clave API<input id="agentKey" class="input" type="password" maxlength="400" autocomplete="off"></label>
-              <button id="agentModels" class="btn" type="button">Ver modelos</button>
-              <label>Modelo<select id="agentModel" class="input"></select></label>
-              <label class="check"><input id="agentWrite" type="checkbox" checked> Puede escribir archivos y tareas</label>
-              <button id="agentAdd" class="btn btn--main" type="submit" disabled>Agregar</button>
-              <a id="agentKeyLink" class="key-link" target="_blank" rel="noopener noreferrer" href="https://aistudio.google.com/apikey">Conseguir una clave ↗</a>
-              <span id="agentStatus" class="muted" role="status"></span>
-            </form>
-        </div>
-        <div class="box" id="otherBox">
-          <h2>Otros servidores MCP</h2>
-        <form id="mcpForm" novalidate>
-          <label>Nombre de la conexión<input id="mcpName" class="input" type="text" maxlength="60" autocomplete="off"></label>
-          <label>URL del servidor MCP<input id="mcpUrl" class="input" type="url" maxlength="500" placeholder="https://ejemplo.com/mcp" autocomplete="off"></label>
-          <p class="muted">Transporte: Streamable HTTP. Solo servidores públicos sin autenticación.</p>
-          <div><span id="mcpState" data-state="Sin configurar">Sin configurar</span></div>
-          <span id="mcpDetail" role="status"></span>
-          <div id="mcpResult"></div>
-          <div class="row"><button id="mcpTest" class="btn btn--main" type="submit">Probar conexión</button><button id="mcpSave" class="btn" type="button" disabled>Guardar conexión</button></div>
-        </form>
-          <h3>Conexiones guardadas</h3>
-          <p id="mcpListStatus" class="muted" role="status"></p>
-          <div id="mcpList" class="saved-list"></div>
-        </div>
-      </section>
-
-      <section id="libraryView" class="view" hidden>
-        <header class="page-head"><div><h2>Biblioteca</h2><p class="muted">Tus proyectos, lo que has publicado y piezas listas para copiar.</p></div></header>
-        <p id="libraryStatus" class="muted" role="status"></p>
-        <h2>Proyectos</h2>
-        <div id="libraryProjects" class="store-grid"></div>
-        <h2>Publicado en la Store</h2>
-        <div id="libraryItems" class="store-grid"></div>
-        <h2>Piezas para tus páginas</h2>
-        <p class="muted">Toca una para copiar su código y pégalo en tu proyecto.</p>
-        <div id="snippets" class="snippets"></div>
-      </section>
-
-      <section id="groupsView" class="view" hidden>
-        <header class="page-head"><div><h2>Espacios compartidos</h2><p class="muted">Grupos con proyectos, miembros y chat.</p></div></header>
-        <p id="groupStatus" class="muted" role="status"></p>
-        <div id="groupHome">
-          <form id="groupForm" class="box" novalidate>
-            <h2>Crear un grupo</h2>
-            <label>Nombre<input id="groupName" class="input" type="text" maxlength="60" autocomplete="off"></label>
-            <label>Descripción<input id="groupDescription" class="input" type="text" maxlength="500" autocomplete="off"></label>
-            <button class="btn btn--main" type="submit">Crear grupo</button>
-          </form>
-          <div id="groupList" class="store-grid"></div>
-        </div>
-        <div id="groupDetail" hidden>
-          <div class="row"><button id="groupBack" class="btn" type="button">← Mis grupos</button><h2 id="groupTitle"></h2></div>
-          <p id="groupAbout" class="muted"></p>
-          <div class="box group-projects">
-            <h3>Proyectos del grupo</h3>
-            <ul id="groupProjects" class="plain-list"></ul>
-            <div class="row"><select id="groupProjectPick" class="input" aria-label="Proyecto para añadir"></select><button id="groupProjectAdd" class="btn" type="button">Añadir al grupo</button></div>
-            <p class="muted">Todos los miembros podrán ver y editar lo que añadas.</p>
-          </div>
-          <div class="box group-members">
-            <h3>Miembros</h3>
-            <ul id="groupMembers" class="plain-list"></ul>
-            <form id="groupInvite" class="row" novalidate><input id="groupInviteName" class="input" type="text" maxlength="20" placeholder="Nombre de usuario" autocomplete="off" aria-label="Nombre de usuario"><button class="btn" type="submit">Invitar</button></form>
-          </div>
-          <div class="box group-chat">
-            <h3>Chat del grupo</h3>
-            <div id="groupMessages"></div>
-            <form id="groupSend" class="row" novalidate><input id="groupMessage" class="input" type="text" maxlength="2000" placeholder="Escribe al grupo…" autocomplete="off" aria-label="Mensaje al grupo"><button class="btn btn--main" type="submit">Enviar</button></form>
-          </div>
-          <button id="groupLeave" class="btn btn--danger" type="button"></button>
-        </div>
-      </section>
-
-      <section id="teamView" class="view" hidden></section>
-      <section id="analyticsView" class="view" hidden></section>
-      <section id="historyView" class="view" hidden></section>
-
-      <section id="newsView" class="view" hidden>
-        <header class="page-head"><div><h2>Novedades</h2><p class="muted">Las últimas actualizaciones de IceGloo.</p></div></header>
-        <div id="newsList"></div>
-      </section>
-
-      <section id="accountView" class="view" hidden>
-        <header class="page-head"><div><h2>Cuenta y seguridad</h2><p class="muted">Tu perfil, tu correo y tu clave.</p></div></header>
-        <div class="box account-head">
-          <span id="accountAvatar" class="avatar avatar--big"></span>
-          <div><h2 id="accountName"></h2><p id="accountDetails" class="muted"></p></div>
-          <div class="row"><label class="btn">Cambiar foto<input id="avatarInput" type="file" accept="image/png,image/jpeg,image/webp" hidden></label><button id="avatarRemove" class="btn" type="button">Quitar foto</button></div>
-        </div>
-        <form id="usernameForm" class="box" novalidate>
-          <h3>Nombre de usuario</h3>
-          <input id="usernameInput" class="input" type="text" maxlength="20" autocomplete="username" aria-label="Nombre de usuario">
-          <p class="muted">De 3 a 20 letras, números, punto o guion bajo.</p>
-          <button class="btn btn--main" type="submit">Guardar nombre</button>
-        </form>
-        <form id="emailForm" class="box" novalidate>
-          <h3>Cambiar correo</h3>
-          <input id="emailInput" class="input" type="email" maxlength="254" autocomplete="email" placeholder="Correo nuevo" aria-label="Correo nuevo">
-          <p class="muted">Te enviaremos enlaces de confirmación. El cambio se aplica al confirmarlos.</p>
-          <button class="btn btn--main" type="submit">Cambiar correo</button>
-        </form>
-        <form id="passwordForm" class="box" novalidate>
-          <h3>Cambiar clave</h3>
-          <input id="currentPassword" class="input" type="password" autocomplete="current-password" placeholder="Clave actual" aria-label="Clave actual">
-          <input id="nextPassword" class="input" type="password" autocomplete="new-password" placeholder="Clave nueva (mínimo 12)" aria-label="Clave nueva">
-          <button class="btn btn--main" type="submit">Cambiar clave</button>
-        </form>
-        <p id="profileStatus" class="muted" role="status"></p>
-      </section>
-
-      <section id="adminView" class="view" hidden>
-        <header class="page-head"><div><h2>Consola de administración</h2><p class="muted">Moderación de la Store, cuentas y registro.</p></div></header>
-        <div id="adminStats" class="stats"></div>
-        <div id="adminTabs" class="files" role="group" aria-label="Administración">
-          <button type="button" class="file-chip" data-tab="store">Store</button>
-          <button type="button" class="file-chip" data-tab="users">Cuentas</button>
-          <button type="button" class="file-chip" data-tab="log">Registro</button>
-        </div>
-        <form id="adminSearch" class="row" novalidate><input id="adminSearchInput" class="input" type="search" maxlength="100" placeholder="Buscar…" aria-label="Buscar en administración"><button class="btn" type="submit">Buscar</button></form>
-        <p id="adminStatus" class="muted" role="status"></p>
-        <div id="adminList"></div>
-      </section>
-
-      <section id="settingsView" class="view" hidden>
-        <header class="page-head"><div><h2>Ajustes</h2><p class="muted">Tu espacio, tus integraciones y las apps.</p></div></header>
-        <div class="box">
-          <p class="muted">Cuenta</p><p id="settingsEmail"></p>
-          <div class="row"><label>Tema <select id="themeSelect" class="input"><option value="dark">Oscuro</option><option value="light">Claro</option></select></label></div>
-          <div class="row"><label>Letra del editor <select id="fontSelect" class="input"><option value="12">Pequeña</option><option value="14">Normal</option><option value="17">Grande</option></select></label></div>
-          <label class="check"><input id="wrapCheck" type="checkbox"> Ajustar líneas largas en el editor</label>
-          <label class="check"><input id="numbersCheck" type="checkbox"> Mostrar números de línea</label>
-          <label class="check"><input id="fullscreenCheck" type="checkbox"> Abrir siempre en pantalla completa</label>
-          <label class="check"><input id="glowCheck" type="checkbox"> Brillos y animaciones</label>
-          <div class="row"><button id="clearDataButton" class="btn" type="button">Borrar datos guardados de las páginas</button><span id="settingsStatus" class="muted" role="status"></span></div>
-          <button id="signOutButton" class="btn btn--danger" type="button">Cerrar sesión</button>
-          <p id="accountStatus" role="status"></p>
-        </div>
-        <div id="appsBox" class="box">
-          <h2>Apps de IceGloo</h2>
-          <p id="appVersion" class="muted"></p>
-          <div class="row">
-            <a id="windowsDownload" class="btn btn--main" hidden>Descargar para Windows</a>
-            <a id="androidDownload" class="btn btn--main" hidden>Descargar para Android</a>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <div id="publishDialog" class="overlay" hidden>
-    <form id="publishForm" class="box" novalidate>
-      <h2 id="publishTitle">Publicar</h2>
-      <label>Nombre<input id="publishName" class="input" type="text" maxlength="60"></label>
-      <label>Descripción<textarea id="publishDescription" class="input" rows="3" maxlength="1000"></textarea></label>
-      <label>Tipo<select id="publishCategory" class="input"><option value="web">Página</option><option value="juego">Juego</option></select></label>
-      <label>Versión<input id="publishVersion" class="input" type="text" maxlength="20" placeholder="1.0"></label>
-      <label>Icono (imagen, máximo 1 MB)<input id="iconInput" class="input" type="file" accept="image/png,image/jpeg,image/webp"></label>
-      <div id="pageOptions">
-        <label>Orientación<select id="publishOrientation" class="input"><option value="any">Automática</option><option value="portrait">Vertical</option><option value="landscape">Horizontal</option></select></label>
-        <label class="check"><input id="publishFullscreen" type="checkbox"> Abrir en pantalla completa</label>
-      </div>
-      <label id="apkField">Archivo APK (máximo 50 MB)<input id="apkInput" class="input" type="file" accept=".apk"></label>
-      <p class="muted">Todo lo que publiques será visible para cualquiera: no incluyas claves secretas.</p>
-      <p id="publishError" class="error" role="status"></p>
-      <button id="publishSubmit" class="btn btn--main" type="submit">Publicar</button>
-      <button id="unpublishButton" class="btn btn--danger" type="button" hidden>Despublicar</button>
-      <button id="cancelPublishButton" class="btn" type="button">Cancelar</button>
+    <form id="entrar" hidden>
+      <h1>Entra para continuar</h1>
+      <p>Una IA quiere conectarse a tu cuenta. Entra para ver qué pide.</p>
+      <label>Correo <input id="correo" type="text" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label>Contraseña <input id="contrasena" type="password" autocomplete="current-password" required></label>
+      <p class="aviso" role="alert"></p>
+      <button class="boton">Entrar</button>
+      <button id="google" class="boton borde" type="button">Entrar con Google</button>
     </form>
-  </div>
 
-  <div id="apkDialog" class="overlay" hidden>
-    <form id="apkForm" class="box" novalidate>
-      <h2 id="apkTitle">Crear APK</h2>
-      <label>Nombre de la app<input id="apkName" class="input" type="text" maxlength="30"></label>
-      <label>Icono (PNG cuadrado, máximo 500 KB)<input id="apkIcon" class="input" type="file" accept="image/png"></label>
-      <p class="muted">Cada 3 días puedes crear 1 programa de Windows o 2 APK de Android. No pongas claves secretas: cualquiera que tenga la app puede ver sus archivos.</p>
-      <p id="apkStatus" class="muted" role="status"></p>
-      <button id="apkSubmit" class="btn btn--main" type="submit">Compilar</button>
-      <button id="apkClose" class="btn" type="button">Cerrar</button>
-      <ul id="apkList" class="tool-list"></ul>
+    <form id="codigo" hidden>
+      <h1>Código de verificación</h1>
+      <p>Tu cuenta tiene dos pasos. Escribe el código de 6 cifras de tu app de códigos.</p>
+      <label>Código <input id="cifras" inputmode="numeric" autocomplete="one-time-code" pattern="\s*\d{3}\s?\d{3}\s*" title="6 cifras" required></label>
+      <p class="aviso" role="alert"></p>
+      <button class="boton">Comprobar</button>
     </form>
-  </div>
 
-  <div id="player" hidden>
-    <div id="playerHost"></div>
-    <button id="closePlayerButton" type="button" aria-label="Volver">←</button>
-    <p id="playerStatus" role="status"></p>
-  </div>
-
-  <div id="teamDialog" class="overlay" hidden>
-    <form id="teamForm" class="box">
-      <h2>Equipo del proyecto</h2>
-      <p class="muted">Quien invites podrá ver y editar este proyecto al entrar a IceGloo con ese correo. No se envía ningún email: avísale tú.</p>
-      <ul id="memberList"></ul>
-      <p id="teamSolo" class="muted" hidden>Este proyecto es solo tuyo. Para invitar gente crea una copia Team con los mismos archivos.</p>
-      <button id="makeTeamButton" class="btn btn--main" type="button" hidden>Crear copia Team</button>
-      <label id="inviteField">Correo de la persona<input id="memberEmail" class="input" type="email" maxlength="254" autocomplete="off"></label>
-      <p id="teamError" class="error" role="status"></p>
-      <button id="inviteButton" class="btn btn--main" type="submit">Invitar</button>
-      <button id="leaveTeamButton" class="btn btn--danger" type="button">Salir del equipo</button>
-      <button id="closeTeamButton" class="btn" type="button">Cerrar</button>
+    <form id="clave" hidden>
+      <h1>Contraseña nueva</h1>
+      <p>Cuenta: <strong id="claveCuenta"></strong></p>
+      <label>Contraseña nueva <input id="nueva" type="password" autocomplete="new-password" minlength="12" required></label>
+      <p class="menor">12 caracteres o más.</p>
+      <label>Repítela <input id="repetida" type="password" autocomplete="new-password" required></label>
+      <p class="aviso" role="alert"></p>
+      <button class="boton">Guardar</button>
     </form>
-  </div>
+
+    <form id="permiso" hidden>
+      <h1 id="permisoTitulo"></h1>
+      <p>Cuenta: <strong id="permisoCuenta"></strong></p>
+      <p>Al terminar volverás a: <strong id="permisoVuelta"></strong></p>
+      <p class="ojo">Acepta solo si acabas de añadir este conector tú.</p>
+      <label class="marca-si"><input type="checkbox" checked disabled> Leer tus proyectos</label>
+      <label class="marca-si"><input id="escribir" type="checkbox" checked> Escribir archivos y en el chat del equipo</label>
+      <label class="marca-si"><input id="publicar" type="checkbox"> Publicar en la Store, a la vista de todos</label>
+      <p class="aviso" role="alert"></p>
+      <button class="boton">Permitir</button>
+      <button id="negar" class="boton borde" type="button">Cancelar</button>
+      <button id="otra" class="enlace" type="button">Usar otra cuenta</button>
+    </form>
+
+    <nav id="descargas" aria-label="Descargar IceGloo" hidden></nav>
+    <p id="sinDescarga" class="menor" hidden>La app está en beta y todavía no tiene descarga pública.</p>
+  </main>
+  <noscript><p class="menor">Activa JavaScript para continuar.</p></noscript>
 </body>
 </html>
-

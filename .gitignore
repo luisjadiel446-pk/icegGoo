@@ -1,17 +1,8 @@
 node_modules/
 .gradle/
-**/.gradle/
 **/build/
 local.properties
 *.jks
 *.keystore
-
-# Se genera con npm run sync:www
-www/
-windows/web/
-windows/bin/
-windows/obj/
-windows/gen/
-windows/salida/
 *.apk
 *.exe

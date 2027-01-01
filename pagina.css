@@ -1,0 +1,41 @@
+:root {
+  color-scheme: dark;
+  --fondo: #08090b; --panel: #121419; --campo: #0d0f13; --linea: #262a33; --texto: #f3f6fc; --suave: #9aa3b2;
+  --acento: #45c2fb; --relleno: #38bdf8; --sobre: #04121c; --rejilla: #ffffff0a; --ambar: #f5b842; --peligro: #ff7b8a; --verde: #4ade80;
+  font: 16px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --fondo: #f3f6fa; --panel: #fff; --campo: #f8fafc; --linea: #d5dde7; --texto: #101828; --suave: #55606f;
+    --acento: #0369a1; --relleno: #0369a1; --sobre: #fff; --rejilla: #0f172a0a; --ambar: #92600a; --peligro: #c2334d; --verde: #147a3d;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; min-height: 100dvh; padding: 24px 16px; display: grid; place-items: center; align-content: center;
+  color: var(--texto); background: linear-gradient(var(--rejilla) 1px, transparent 1px) 0 0 / 36px 36px, linear-gradient(90deg, var(--rejilla) 1px, transparent 1px) 0 0 / 36px 36px, var(--fondo);
+}
+main { width: 100%; max-width: 420px; padding: 28px; border: 1px solid var(--linea); border-radius: 20px; background: var(--panel); }
+main, section, form, nav { display: grid; gap: 14px; }
+.marca { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; font-weight: 700; }
+h1 { margin: 0; font-size: 1.5rem; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
+p { margin: 0; color: var(--suave); overflow-wrap: anywhere; }
+p strong, .marca { color: var(--texto); }
+.texto { white-space: pre-line; max-height: 12em; overflow: auto; }
+.menor { font-size: .875rem; }
+.ojo { color: var(--ambar); }
+.aviso { color: var(--peligro); }
+.aviso:empty { display: none; }
+.icono { width: 72px; height: 72px; border-radius: 16px; object-fit: cover; }
+label { display: grid; gap: 6px; font-size: .9rem; font-weight: 600; }
+input:not([type=checkbox]) { width: 100%; min-height: 48px; padding: 0 14px; font: inherit; font-weight: 400; color: inherit; background: var(--campo); border: 1px solid var(--linea); border-radius: 12px; }
+.marca-si { grid-template-columns: 22px 1fr; align-items: center; min-height: 32px; font-weight: 400; }
+.marca-si input { width: 20px; height: 20px; margin: 0; accent-color: var(--relleno); }
+.boton { display: grid; place-items: center; min-height: 48px; padding: 10px 18px; font: inherit; font-weight: 700; text-align: center; text-decoration: none; color: var(--sobre); background: var(--relleno); border: 1px solid transparent; border-radius: 12px; cursor: pointer; }
+.borde { color: var(--texto); background: transparent; border-color: var(--linea); }
+.enlace { min-height: 44px; font: inherit; font-size: .9rem; color: var(--acento); background: none; border: 0; cursor: pointer; }
+.boton:hover { filter: brightness(1.08); }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }

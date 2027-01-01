@@ -1,29 +1,32 @@
-# IceGloo
+# IceGloo: servidor, terminal y página de enlaces
 
-Un espacio para crear páginas y juegos, trabajar en equipo (también con tus IA) y publicarlos en una Store. Funciona en la web, en Windows y en Android con el mismo código.
-
-- **Web:** <https://luisjadiel446-pk.github.io/icegGoo/>, servida por GitHub Pages desde `main`.
-- **Windows:** `IceGloo-Setup.exe`. Instala por usuario, sin pedir administrador.
-- **Android:** `IceGloo.apk`.
+IceGloo es una app para Android y Windows. El código de las apps está en [`IceGloo-App`](https://github.com/luisjadiel446-pk/IceGloo-App); aquí está lo que comparten. La versión web y las apps 2.0.0 se retiraron el 1 de enero de 2027 y siguen en el historial, hasta el commit `38e98ee`.
 
 ## Dónde está cada cosa
 
 | Carpeta | Qué contiene |
 | --- | --- |
-| `index.html` | Todas las pantallas. `oauth.html` es el permiso para conectar una IA y `runner.html` el visor aislado. |
-| `css/base.css` | Colores y piezas comunes. **Para cambiar el aspecto, empieza por sus variables.** |
-| `css/acceso.css`, `css/app.css` | Portada y acceso; aplicación. |
-| `js/ui.js` | Utilidades que usan las demás secciones. |
-| `js/plataforma.js` | Lo que cambia entre web, Windows y Android. |
-| `js/app.js` | Inicio de sesión. |
-| `js/ice-code.js`, `js/vivo.js` | Studio, navegación y vista previa en vivo. |
-| `js/paginas.js` | Inicio, Colaborar, Analíticas e Historial. |
-| `js/store.js`, `grupos.js`, `mcp.js`, `conectores.js`, `termux.js`, `secciones.js`, `apk.js`, `admin.js` | Una sección cada uno. |
-| `android/` | App de Android (`com.icegloo.app`). |
-| `windows/` | App de Windows (WebView2) y su instalador. |
+| `index.html`, `pagina.js`, `pagina.css` | La página de enlaces. |
+| `oauth.html` | Dirección a la que llegan las IA para pedir permiso; lleva a la página de enlaces. |
+| `sw.js` | Quita del navegador lo que dejó instalado la versión web. |
 | `cli/` | Herramienta de terminal `icegloo`. |
-| `supabase/` | Migraciones de la base de datos y funciones del servidor, también las de la app nativa. `pendiente/` es lo que aún no se ha aplicado. |
-| `tests/` | Pruebas de la web, la terminal, la base de datos y las dos apps. |
+| `supabase/` | Migraciones de la base de datos y funciones del servidor. `pendiente/` es lo que aún no se ha aplicado. |
+| `apk-builder/` | Copia del compilador que usa Studio, que vive en `icegGloo-apk`. |
+| `tests/` | Pruebas de la página, la terminal, la administración y la base de datos. |
+
+## La página de enlaces
+
+<https://luisjadiel446-pk.github.io/icegGoo/>, servida por GitHub Pages desde `main`. Hace solo lo que una app no puede hacer sin navegador:
+
+| Llega | Hace |
+| --- | --- |
+| `?code=…` | Vuelta de Google: abre la app con `icegloo://login`. Solo la app que lo pidió puede usar ese código. |
+| `#access_token=…&type=…` | Enlaces de los correos: confirmar la cuenta, cambiar de correo o de contraseña (con código si la cuenta tiene dos pasos). |
+| `oauth.html?request=…` | Permiso para que una IA use la cuenta. |
+| `#app=…` | Ficha compartida de la Store, que se abre en la app con `icegloo://app`. |
+| Nada | Portada, con la descarga de la última versión publicada en `IceGloo-App`. |
+
+No guarda sesiones: la que usa vive en memoria y se cierra al terminar. **La dirección no debe cambiar**: la usan las apps, Supabase (Authentication → URL Configuration), `mcp-oauth`, `admin` y los enlaces ya compartidos. El repositorio tiene que seguir siendo público y con GitHub Pages activo.
 
 ## Terminal para las IA
 
@@ -36,28 +39,14 @@ Un espacio para crear páginas y juegos, trabajar en equipo (también con tus IA
 ## Trabajar en local
 
 ```sh
+npm install        # una vez: el navegador de las pruebas
 npm start          # abre http://localhost:4173
-npm test           # web y terminal
+npm test           # página, terminal y administración
 npm run test:db    # migraciones y permisos en un Postgres vacío
-npm run sync:www   # copia la web a las dos apps
 ```
 
-No hay paso de compilación: se edita y se recarga. Si añades un archivo a la web, ponlo también en `index.html` y en `sw.js`; las pruebas avisan si falta.
-
-## Publicar una versión
-
-1. Cambia `version` en `package.json` y ejecuta `npm run version:sync`.
-2. Añade la novedad arriba en `NEWS` (`js/secciones.js`).
-3. Sube los cambios a `main`.
-
-GitHub compila y prueba las dos apps en Windows y Android. Si la firma está configurada, crea la versión con los dos instaladores, y las apps instaladas avisan de la actualización.
-
-### Firma de Android
-
-Android solo actualiza una app si la versión nueva lleva la misma firma. En **Settings → Secrets and variables → Actions** del repositorio hacen falta `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD`. Guarda una copia de la clave: si se pierde, no se podrá actualizar la app instalada. Nunca la subas al repositorio.
+No hay paso de compilación: se edita y se recarga.
 
 ## Base de datos
 
-Cada cambio va en un archivo nuevo de `supabase/migrations/`; los ya aplicados no se editan. Las tablas llevan RLS: cada persona solo alcanza lo suyo y lo que comparten con ella. `js/config.js` lleva la clave *publishable*, que es pública. Las claves `service_role` nunca van en la web ni en las apps.
-
-En Supabase → Authentication → URL Configuration debe estar permitida la dirección de la web. Las apps entran con Google por esa misma página, que las vuelve a abrir con `icegloo://login`.
+Cada cambio va en un archivo nuevo de `supabase/migrations/`; los ya aplicados no se editan. Las tablas llevan RLS: cada persona solo alcanza lo suyo y lo que comparten con ella. `pagina.js` lleva la clave *publishable*, que es pública. Las claves `service_role` nunca van en la página ni en las apps.

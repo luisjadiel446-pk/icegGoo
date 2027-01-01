@@ -2,34 +2,11 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b0d10">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://uwqmmnlxapcxejtnnhzs.supabase.co">
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/app.css">
-  <title>IceGloo — Dar acceso</title>
-  <script defer src="vendor/supabase.js"></script>
-  <script defer src="js/config.js"></script>
-  <script defer src="js/oauth.js"></script>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>IceGloo</title>
+  <!-- Las IA llegan a esta dirección para pedir permiso. La pantalla está en index.html. -->
+  <script src="oauth.js"></script>
 </head>
-<body>
-  <main class="consent">
-    <div class="box">
-      <h1 id="title">Conectar con IceGloo</h1>
-      <p id="status" class="muted" role="status">Cargando…</p>
-      <a id="login" class="btn btn--main" href="index.html" hidden>Iniciar sesión</a>
-      <form id="form" hidden>
-        <p>Cuenta: <strong id="account"></strong></p>
-        <p>Al terminar volverás a: <strong id="returns"></strong></p>
-        <p class="muted">Acepta solo si acabas de añadir este conector tú.</p>
-        <label class="check"><input type="checkbox" checked disabled> Leer proyectos</label>
-        <label class="check"><input id="write" type="checkbox" checked> Escribir (archivos y chat del equipo)</label>
-        <label class="check"><input id="publish" type="checkbox"> Publicar en la Store (visible para todos)</label>
-        <div class="row"><button class="btn btn--main" type="submit">Permitir</button><button id="deny" class="btn" type="button">Cancelar</button></div>
-        <button id="switch" class="btn" type="button">Usar otra cuenta</button>
-      </form>
-    </div>
-  </main>
-</body>
+<body></body>
 </html>

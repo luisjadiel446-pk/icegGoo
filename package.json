@@ -1,23 +1,13 @@
 {
   "name": "icegloo",
-  "version": "2.0.0",
   "private": true,
-  "description": "IceGloo: web, app de Android y app de Windows",
+  "description": "IceGloo: servidor, herramienta de terminal y página de enlaces",
   "scripts": {
-    "version:sync": "node scripts/version.mjs",
-    "sync:www": "node scripts/copy-www.mjs",
-    "android": "npm run sync:www && cap sync android",
     "test": "node --test tests/*.test.mjs",
     "test:db": "tests/db/probar.sh",
     "start": "python3 -m http.server 4173"
   },
-  "dependencies": {
-    "@capacitor/android": "^9.0.0",
-    "@capacitor/core": "^9.0.0"
-  },
   "devDependencies": {
-    "@capacitor/assets": "^4.0.0",
-    "@capacitor/cli": "^9.0.0",
-    "esbuild": "0.28.2"
+    "playwright-core": "1.63.0"
   }
 }

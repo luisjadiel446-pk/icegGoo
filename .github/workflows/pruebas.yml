@@ -22,8 +22,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
-      - name: Código
-        run: npm test
+      - name: Código y página
+        run: npm ci && npm test
       - name: Base de datos desde cero y permisos
         run: npm run test:db
         env: { PGHOST: localhost, PGUSER: postgres, PGPASSWORD: prueba }

@@ -30,3 +30,22 @@ test("solo administración con acceso reciente", async () => {
   await assert.rejects(run(base(apk, false), jwt(10), { action: "export" }, NOW), /No permitido/);
   await assert.rejects(run(base(apk), jwt(50_000), { action: "export" }, NOW), /cierra sesión/);
 });
+test("administración nunca borra archivos de otra carpeta", async () => {
+  const owner = "00000000-0000-0000-0000-00000000000a";
+  const removed = [];
+  const row = { id: owner, title: "x", owner_id: owner, files: [{ path: owner + "/1/0" }, { path: "otra-persona/1/0" }], images: ["otra-persona/icon", owner + "/1/icon"] };
+  const query = (table) => {
+    const answer = { data: table === "ice_admins" ? { slot: 1 } : row, error: null };
+    const chain = { then: (done) => done(answer) };
+    for (const name of ["select", "eq", "maybeSingle", "insert", "delete"]) chain[name] = () => chain;
+    return chain;
+  };
+  const db = {
+    auth: { getUser: async () => ({ data: { user: { id: owner } }, error: null }) },
+    from: query,
+    storage: { from: () => ({ remove: async (paths) => removed.push(...paths) }) }
+  };
+  const jwt = "x." + btoa(JSON.stringify({ amr: [{ method: "password", timestamp: 1000 }] })) + ".x";
+  await run(db, jwt, { action: "delete_item", id: owner }, 1010);
+  assert.deepEqual(removed, [owner + "/1/0", owner + "/1/icon"]);
+});
