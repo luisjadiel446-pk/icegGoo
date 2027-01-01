@@ -403,8 +403,11 @@ const kill = (pid) => { try { if (WINDOWS) spawnSync("taskkill", ["/pid", String
 const alive = (pid) => { try { process.kill(WINDOWS ? pid : -pid, 0); return true; } catch { return false; } };
 const stopAll = () => { for (const stop of active) stop(); for (const job of running.values()) if (alive(job.pid)) kill(job.pid); };
 
-// PowerShell 5 necesita la marca inicial para leer tildes, y no devuelve el código del último programa si no se le pide.
-const forPowerShell = (command) => `\ufeff[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); $ProgressPreference = 'SilentlyContinue'\r\n${command}\r\n$bien = $?; if ($LASTEXITCODE) { exit $LASTEXITCODE }; if (-not $bien) { exit 1 }\r\n`;
+// PowerShell 5 necesita la marca inicial para leer tildes. Lo del final da el código de lo último que se ejecutó.
+const forPowerShell = (command) => `\ufeff${command}\r\n$bien = $?; if ($LASTEXITCODE) { exit $LASTEXITCODE }; if (-not $bien) { exit 1 }\r\n`;
+// Se lanza desde fuera: un «exit» dentro del propio proceso se comería la salida que aún no se ha escrito.
+const powerShell = (script) => "[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); $OutputEncoding = [Console]::OutputEncoding; $ProgressPreference = 'SilentlyContinue'; "
+  + `& '${script.replaceAll("'", "''")}' | Out-String -Stream -Width 300; $bien = $?; if ($LASTEXITCODE) { exit $LASTEXITCODE }; if (-not $bien) { exit 1 }`;
 
 // «free»: lo lanza «icegloo servir». Puede haber varios a la vez y en cualquier carpeta.
 async function execute(root, command, isolated, keep = true, free = false) {
@@ -415,7 +418,7 @@ async function execute(root, command, isolated, keep = true, free = false) {
   const file = free ? quote(script) : SCRIPT;
   const [program, args] = isolated
     ? ["proot-distro", ["login", DISTRO, "--isolated", "--bind", root + ":/proyecto", "--", "/bin/sh", "-c", inner]]
-    : WINDOWS ? ["powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", script]]
+    : WINDOWS ? ["powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", powerShell(script)]]
     : ["sh", ["-c", "if command -v bash >/dev/null; then exec bash " + file + "; else exec sh " + file + "; fi"]];
   let stop = () => {};
   try {

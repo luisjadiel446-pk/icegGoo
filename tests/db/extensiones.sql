@@ -106,7 +106,7 @@ SELECT public.publish_extension('bbbbbbbb-0000-0000-0000-000000000006');
 SET request.uid = 'aaaaaaaa-0000-0000-0000-000000000001';
 SELECT public.review_extension((SELECT id FROM public.ice_extension_reviews), true);
 SELECT id AS radio FROM public.ice_extensions WHERE name = 'Radio' \gset
-SELECT pg_temp.es('aprobada es suya', (SELECT owner_id = 'aaaaaaaa-0000-0000-0000-000000000002' AND kind = 'pesada' AND permissions = '{internet:*.cdn.com,internet:api.radio.com,proyectos}' FROM public.ice_extensions WHERE id = :'radio') AND NOT EXISTS (SELECT 1 FROM public.ice_extension_reviews));
+SELECT pg_temp.es('aprobada es suya', (SELECT owner_id = 'aaaaaaaa-0000-0000-0000-000000000002' AND kind = 'pesada' AND permissions @> '{internet:*.cdn.com,internet:api.radio.com,proyectos}' AND cardinality(permissions) = 3 FROM public.ice_extensions WHERE id = :'radio') AND NOT EXISTS (SELECT 1 FROM public.ice_extension_reviews));
 
 -- Pesadas: internet se acepta al agregarla; lo demás, cuando lo pide.
 SET request.uid = 'aaaaaaaa-0000-0000-0000-000000000003';

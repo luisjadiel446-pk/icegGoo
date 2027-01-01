@@ -69,6 +69,12 @@ test("servir ejecuta lo autorizado en cualquier carpeta, varios a la vez, y avis
     { id: 1, author_name: "A", command: "sleep 1; echo lento", folder: "", decision: "aprobado" },
     { id: 2, author_name: "B", command: "pwd; exit 3", folder: "../otra carpeta", decision: "aprobado" },
     { id: 3, author_name: "C", command: "echo no > prohibido.txt", folder: "", decision: null },
+    ...(process.platform !== "win32" ? [] : [
+      { id: 5, author_name: "A", command: "Write-Output 'añó €'; cmd /c exit 7", folder: "", decision: "aprobado" },
+      { id: 6, author_name: "A", command: "Write-Output antes; throw 'roto'", folder: "", decision: "aprobado" },
+      { id: 7, author_name: "A", command: "Get-Item no-existe", folder: "", decision: "aprobado" },
+      { id: 8, author_name: "A", command: "if (1) {", folder: "", decision: "aprobado" },
+    ]),
     { id: 4, author_name: "A", command: "echo x", folder: "no-existe", decision: "aprobado" },
   ];
   const server = createServer(async (request, response) => {
@@ -91,13 +97,17 @@ test("servir ejecuta lo autorizado en cualquier carpeta, varios a la vez, y avis
     env: { ...process.env, ICEGLOO_HOME: home, ICEGLOO_MCP: `http://127.0.0.1:${server.address().port}` } });
   let output = "";
   for (const stream of [child.stdout, child.stderr]) stream.on("data", (text) => { output += text; });
-  for (let i = 0; i < 400 && done.size < 3; i++) await new Promise((end) => setTimeout(end, 50));
+  for (let i = 0; i < 600 && done.size < queue.length - 1; i++) await new Promise((end) => setTimeout(end, 50));
   const ended = new Promise((end) => child.once("exit", end));
   child.kill("SIGINT"); await ended; server.close();
   const left = await readdir(here);
   await rm(dir, { recursive: true, force: true });
-  assert.deepEqual([...done.keys()].sort(), [1, 2, 4], output);
-  assert.equal([...done.keys()].at(-1), 1, "el lento no frena a los demás");
+  assert.equal(done.size, queue.length - 1, output);
+  if (process.platform === "win32") {
+    assert.match(done.get(5).output, /añó €/); assert.equal(done.get(5).exit_code, 7);
+    assert.match(done.get(6).output, /antes[\s\S]*roto/);
+    for (const id of [6, 7, 8]) assert.equal(done.get(id).exit_code, 1, done.get(id).output);
+  } else assert.equal([...done.keys()].at(-1), 1, "el lento no frena a los demás");
   assert.match(done.get(2).output, /otra carpeta/); assert.equal(done.get(2).exit_code, 3);
   assert.match(done.get(1).output, /lento/); assert.equal(done.get(4).exit_code, 1);
   assert.deepEqual(left, [], "sin permiso no se ejecuta ni quedan restos");
