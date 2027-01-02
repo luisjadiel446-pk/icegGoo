@@ -17,15 +17,15 @@ SELECT pg_temp.falla('INSERT INTO public.ice_pros (user_id) VALUES (pg_temp.u(''
 SELECT pg_temp.falla('DELETE FROM public.ice_credit_use', 'borrar lo gastado');
 SELECT pg_temp.falla('SELECT public.set_pro(''x'', true)', 'dar Pro sin ser admin');
 SELECT pg_temp.falla('SELECT * FROM public.list_pros()', 'ver quién es Pro');
--- Store: 5 por publicar y 2 por MB.
+-- Store: 5 por publicar y 1 por MB.
 INSERT INTO public.store_items (title, category, files) VALUES ('Web', 'web', jsonb_build_array(jsonb_build_object('name', 'index.html', 'path', pg_temp.u('e7') || '/p/0')));
-SELECT pg_temp.exige(pg_temp.queda() = 993, 'una página cuesta 7');
+SELECT pg_temp.exige(pg_temp.queda() = 994, 'una página cuesta 6');
 UPDATE public.store_items SET title = 'Web 2'; UPDATE public.store_items SET files = files;
-SELECT pg_temp.exige(pg_temp.queda() = 993, 'cambiar el título es gratis');
+SELECT pg_temp.exige(pg_temp.queda() = 994, 'cambiar el título es gratis');
 INSERT INTO public.store_items (title, category, files) VALUES ('App', 'apk', jsonb_build_array(jsonb_build_object('name', 'a.apk', 'path', pg_temp.u('e7') || '/g/0.apk')));
-SELECT pg_temp.exige(pg_temp.queda() = 888, '50 MB cuestan 105');
+SELECT pg_temp.exige(pg_temp.queda() = 939, '50 MB cuestan 55');
 UPDATE public.store_items SET files = jsonb_build_array(jsonb_build_object('name', 'a.apk', 'path', pg_temp.u('e7') || '/h/0.apk')) WHERE title = 'App';
-SELECT pg_temp.exige(pg_temp.queda() = 879, 'una versión nueva paga su archivo');
+SELECT pg_temp.exige(pg_temp.queda() = 932, 'una versión nueva paga su archivo');
 -- R2: el precio sale del tamaño apuntado; nadie más que el servidor aparta sitio y nunca se pasa del tope.
 SELECT pg_temp.falla($$SELECT public.store_reserve(pg_temp.u('e7'), 'x', 1, 9)$$, 'apartar sitio desde la app', 'permission denied');
 SELECT pg_temp.falla($$SELECT * FROM public.store_files$$, 'ver los archivos de todos', 'permission denied');
@@ -40,22 +40,22 @@ SET ROLE service_role; SELECT pg_temp.falla($$SELECT public.store_reserve(pg_tem
 SELECT pg_temp.exige(cardinality(public.store_unused()) = 10, 'lo que no se usa se puede borrar');
 RESET ROLE; DELETE FROM public.store_files WHERE path LIKE '%/lleno/%'; SELECT pg_temp.soy('e9'); SET ROLE authenticated;
 INSERT INTO public.store_items (title, category, files) VALUES ('En R2', 'apk', jsonb_build_array(jsonb_build_object('name', 'a.apk', 'path', pg_temp.u('e9') || '/r/0.apk')));
-SELECT pg_temp.exige(pg_temp.queda() = 975, '10 MB en R2 cuestan 25');
+SELECT pg_temp.exige(pg_temp.queda() = 985, '10 MB en R2 cuestan 15');
 SELECT pg_temp.exige(public.my_storage() = 10485760, 'lo de R2 cuenta en mi espacio');
 SET ROLE service_role; SELECT pg_temp.exige(public.store_unused() IS NULL, 'lo publicado no se borra');
 SET ROLE authenticated; SELECT pg_temp.soy('e7');
 -- APK: se cobra al empezar y se devuelve si falla.
 SET ROLE service_role;
 SELECT public.apk_reserve(pg_temp.u('e7'), NULL, 'App', 'x', '{}', 'apk') AS b \gset
-SET ROLE authenticated; SELECT pg_temp.exige(pg_temp.queda() = 819, 'un APK cuesta 60');
+SET ROLE authenticated; SELECT pg_temp.exige(pg_temp.queda() = 872, 'un APK cuesta 60');
 SET ROLE service_role; UPDATE public.ice_apk_builds SET status = 'error' WHERE id = :'b'; UPDATE public.ice_apk_builds SET status = 'error' WHERE id = :'b';
-SET ROLE authenticated; SELECT pg_temp.exige(pg_temp.queda() = 879, 'si falla se devuelve una sola vez');
+SET ROLE authenticated; SELECT pg_temp.exige(pg_temp.queda() = 932, 'si falla se devuelve una sola vez');
 SET ROLE service_role; SELECT public.credits_ai(pg_temp.u('e7')) FROM generate_series(1, 2);
-SET ROLE authenticated; SELECT pg_temp.exige(pg_temp.queda() = 878, '2 acciones de IA cuestan 1');
+SET ROLE authenticated; SELECT pg_temp.exige(pg_temp.queda() = 931, '2 acciones de IA cuestan 1');
 -- Sin créditos se para y dice cuándo vuelven. El resto de la app sigue.
-RESET ROLE; UPDATE public.ice_credit_use SET credits = credits + 873 WHERE user_id = pg_temp.u('e7') AND kind = 'ia';
+RESET ROLE; UPDATE public.ice_credit_use SET credits = credits + 926 WHERE user_id = pg_temp.u('e7') AND kind = 'ia';
 SET ROLE service_role; SELECT pg_temp.falla($$SELECT public.apk_reserve(pg_temp.u('e7'), NULL, 'App', 'x', '{}', 'windows')$$, 'pasarse del tope', 'esto cuesta 40 y tienes 5');
-SET ROLE authenticated; SELECT pg_temp.falla($$INSERT INTO public.store_items (title, category, files) VALUES ('Otra', 'web', jsonb_build_array(jsonb_build_object('name', 'i.html', 'path', pg_temp.u('e7') || '/p/0')))$$, 'publicar sin créditos', 'esto cuesta 7 y tienes 5');
+SET ROLE authenticated; SELECT pg_temp.falla($$INSERT INTO public.store_items (title, category, files) VALUES ('Otra', 'web', jsonb_build_array(jsonb_build_object('name', 'i.html', 'path', pg_temp.u('e7') || '/p/0')))$$, 'publicar sin créditos', 'esto cuesta 6 y tienes 5');
 SELECT pg_temp.exige((SELECT count(*) FROM public.store_items WHERE title = 'Otra') = 0 AND pg_temp.queda() = 5, 'un intento fallido no gasta');
 INSERT INTO public.ice_code_projects (owner_id, name) VALUES (pg_temp.u('e7'), 'Sigue');
 SELECT pg_temp.soy('e8'); SELECT pg_temp.exige(pg_temp.queda() = 1000, 'cada persona tiene los suyos');
