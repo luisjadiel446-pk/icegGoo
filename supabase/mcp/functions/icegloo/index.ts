@@ -6,7 +6,7 @@ const BRIDGE_URL = "https://uwqmmnlxapcxejtnnhzs.supabase.co/functions/v1/mcp-br
 const bridge: Bridge = async (token, tool, args) => {
   try {
     const response = await fetch(BRIDGE_URL, {
-      method: "POST", signal: AbortSignal.timeout(30_000),
+      method: "POST", signal: AbortSignal.timeout(tool === "terminal_poll" ? 75_000 : 30_000),
       headers: { "Content-Type": "application/json", "x-mcp-token": token },
       body: JSON.stringify({ tool, args }),
     });

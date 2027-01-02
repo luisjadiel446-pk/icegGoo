@@ -12,7 +12,7 @@
       // No todas las versiones salen para todo: cada botón da la última que tenga su archivo.
       const archivo = versiones.flatMap((una) => una.assets).find((uno) => uno.name.endsWith(fin));
       if (!archivo) continue;
-      document.querySelector(`.boton[href$="${fin}"]`).href = archivo.browser_download_url;
+      for (const enlace of document.querySelectorAll(`:is(.boton, .baja)[href$="${fin}"]`)) enlace.href = archivo.browser_download_url;
       document.querySelector(`[data-peso="${fin}"]`).textContent = Math.max(1, Math.round(archivo.size / 1e6)) + " MB";
       if (archivo.digest?.startsWith("sha256:")) document.querySelector(`[data-huella="${fin}"]`).textContent = archivo.digest.slice(7);
     }

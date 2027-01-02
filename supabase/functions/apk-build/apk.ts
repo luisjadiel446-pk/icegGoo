@@ -94,6 +94,8 @@ export async function run(db: any, env: Env, jwt: string, body: any) {
   const job = { title, main, files: project.files, package: "app.icegloo.p" + project.id.replaceAll("-", ""), version_code: Math.floor(Date.now() / 60_000), icon: iconPath };
   const made = await db.rpc("apk_reserve", { p_user: user, p_project: project.id, p_title: title, p_token_hash: await sha256(token), p_job: job, p_platform: platform });
   if (made.error) {
+    const credits = /ICE: (No te quedan créditos.*)/.exec(made.error.message);
+    if (credits) throw new Refused(credits[1], 429);
     if (/apk_cupo/.test(made.error.message)) throw new Refused("No te queda cupo. Cada 3 días: 1 programa de Windows o 2 APK de Android.", 429);
     if (/apk_en_curso/.test(made.error.message)) throw new Refused("Ya hay una compilación en marcha. Espera a que termine.", 429);
     throw made.error;
@@ -110,7 +112,7 @@ export async function run(db: any, env: Env, jwt: string, body: any) {
   } catch (error) {
     console.error(error);
     await db.from("ice_apk_builds").update({ status: "error", job: null, token_hash: null }).eq("id", id);
-    throw new Refused("No se pudo arrancar el compilador. No se gastó tu cupo.", 502);
+    throw new Refused("No se pudo arrancar el compilador. No se gastaron créditos ni cupo.", 502);
   }
   return { id };
 }

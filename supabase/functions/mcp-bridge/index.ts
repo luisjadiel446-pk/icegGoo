@@ -3,6 +3,9 @@ import { isTerminal, Refused, run } from "./bridge.ts";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
+// No gastan créditos: mantener la terminal abierta, entregar lo que ya se pagó al pedirlo y mirar si está conectada.
+const FREE = new Set(["terminal_poll", "terminal_finish", "terminal_status"]);
+
 async function sha256(value: string) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -32,6 +35,12 @@ Deno.serve(async (req) => {
     if (body.length > 1_200_000) return Response.json({ error: "Petición demasiado grande." }, { status: 413 });
     const { tool, args } = JSON.parse(body);
     if (tool === "permissions") return Response.json({ result: { can_write: grant.can_write, can_publish: grant.can_publish, is_terminal: await isTerminal(db, grant.client_id) } });
+    if (!FREE.has(tool)) {
+      const spent = await db.rpc("credits_ai", { p_user: grant.user_id });
+      const why = /ICE: (.*)/.exec(spent.error?.message ?? "");
+      if (why) throw new Refused(why[1]);
+      if (spent.error) throw spent.error;
+    }
     const result: any = await run(db, grant, String(tool), args ?? {});
     // Un mensaje nuevo puede tocar responder a una IA conectada por API.
     if (tool === "send_message" || result?.agent === true) (globalThis as any).EdgeRuntime?.waitUntil(wake(grant.user_id));

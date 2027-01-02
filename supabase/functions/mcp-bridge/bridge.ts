@@ -238,18 +238,29 @@ export async function run(db: any, grant: Grant, tool: string, args: any) {
     must(await waiting("pendiente").lt("created_at", new Date(Date.now() - 600_000).toISOString()));
     const after = Number(args.after_id) || 0;
     const known = Number(args.granted) || 0;
-    const end = Date.now() + Math.min(Math.max(Number(args.wait) || 0, 0), 15) * 1000;
-    for (;;) {
-      const [commands, grants, state] = await Promise.all([
-        db.from("terminal_commands").select("id, author_name, command, folder, decision").eq("user_id", me).eq("project_id", id).eq("status", "pendiente").order("id", { ascending: true }).limit(20),
-        db.from("terminal_grants").select("name").eq("user_id", me).eq("session", session).order("created_at", { ascending: true }),
-        db.from("terminal_sessions").select("code_hash").eq("user_id", me).eq("project_id", id).eq("session", session).maybeSingle(),
-      ]).then((all) => all.map(must));
-      const needs_code = !state?.code_hash;
-      if (needs_code || Date.now() >= end || grants.length !== known || commands.some((item: any) => item.decision || item.id > after)) {
-        return { project: name, commands, granted: grants.map((item: any) => item.name), needs_code };
+    // Cada vuelta gasta llamadas a funciones: quien pide esperar, espera hasta 45 segundos.
+    let end = Date.now() + (Number(args.wait) > 0 ? 45_000 : 0);
+    let alive = Date.now() + 15_000;
+    for (let turn = 0; ; turn++) {
+      const commands = must(await db.from("terminal_commands").select("id, author_name, command, folder, decision").eq("user_id", me).eq("project_id", id).eq("status", "pendiente").order("id", { ascending: true }).limit(20));
+      const answer = Date.now() >= end || commands.some((item: any) => item.decision || item.id > after);
+      // Los permisos y el código cambian poco: basta mirarlos cada 6 segundos y al responder.
+      if (answer || turn % 4 === 0) {
+        const [grants, state] = await Promise.all([
+          db.from("terminal_grants").select("name").eq("user_id", me).eq("session", session).order("created_at", { ascending: true }),
+          db.from("terminal_sessions").select("code_hash").eq("user_id", me).eq("project_id", id).eq("session", session).maybeSingle(),
+        ]).then((all) => all.map(must));
+        const needs_code = !state?.code_hash;
+        if (answer || needs_code || grants.length !== known) return { project: name, commands, granted: grants.map((item: any) => item.name), needs_code };
       }
-      await new Promise((resolve) => setTimeout(resolve, 800));
+      if (Date.now() >= alive) {
+        // Las apps lo dan por cerrado a los 30 segundos sin señal.
+        alive = Date.now() + 15_000;
+        must(await mine());
+        // Si la persona ha elegido otro proyecto, la próxima llamada ya es para ese.
+        if (args.project_id === undefined && await focusOf(db, me) !== id) { end = 0; continue; }
+      }
+      await new Promise((resolve) => setTimeout(resolve, 1500));
     }
   };
 

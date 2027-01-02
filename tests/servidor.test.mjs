@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { createServer, connect } from "node:net";
 import { handle, reserved, cleanName, TERMINAL, validRedirect } from "../supabase/functions/mcp-oauth/oauth.ts";
 import { isTerminal } from "../supabase/functions/mcp-bridge/bridge.ts";
+import { handle as mcp } from "../supabase/mcp/functions/icegloo/server.ts";
 import { open, seal, wake } from "../supabase/functions/team-ai/agents.ts";
 import { checkUrl, inspect, pinned, privateAddress } from "../supabase/mcp/functions/mcp/client.ts";
 
@@ -102,4 +103,23 @@ test("direcciones privadas", () => {
   for (const ip of ["10.1.1.1", "127.0.0.1", "169.254.169.254", "172.20.0.1", "192.168.1.1", "100.64.0.1", "::1", "fd00::1", "fe80::1", "::ffff:10.0.0.1", "2002:a00:1::", "2001:0:1::", "64:ff9b::a00:1"]) assert.ok(privateAddress(ip), ip);
   for (const ip of ["8.8.8.8", "2606:4700::1111", "2a00:1450:4003::200e", "2001:4860:4860::8888"]) assert.ok(!privateAddress(ip), ip);
   for (const url of ["http://a.test/", "https://127.1/", "https://0x7f000001/", "https://[::1]/", "https://intranet/", "https://a.test/?token=1", "https://u:p@a.test/"]) assert.throws(() => checkUrl(url), undefined, url);
+});
+
+test("el servidor MCP no gasta llamadas de más y sigue pidiendo permiso para escribir y publicar", async () => {
+  const pedir = async (name, puente, metodo = "tools/call") => {
+    const llamadas = [];
+    const r = await mcp(new Request("https://x/icegloo", { method: "POST", headers: { authorization: "Bearer " + "a".repeat(64) }, body: JSON.stringify({ id: 1, method: metodo, params: { name, arguments: {} } }) }),
+      async (_, tool) => { llamadas.push(tool); return puente(tool); });
+    return { estado: r.status, datos: await r.json(), llamadas, reto: r.headers.get("www-authenticate") };
+  };
+  const solo = (tool) => tool === "permissions" ? { status: 200, result: { can_write: false, can_publish: false, is_terminal: false } } : { status: 200, result: [] };
+  assert.deepEqual((await pedir("terminal_poll", solo)).llamadas, ["terminal_poll"]);
+  assert.deepEqual((await pedir("list_projects", solo)).llamadas, ["list_projects"]);
+  for (const name of ["write_file", "run_command", "publish_project", "no_existe"]) {
+    const r = await pedir(name, solo); assert.deepEqual(r.llamadas, ["permissions"], name); assert.equal(r.datos.error.code, -32602, name);
+  }
+  // Una sesión caducada tiene que seguir llevando a iniciar sesión.
+  for (const name of ["terminal_poll", "guia", "write_file"]) { const r = await pedir(name, () => ({ status: 401, error: "caducada" })); assert.equal(r.estado, 401, name); assert.match(r.reto, /invalid_token/); }
+  assert.equal((await pedir("list_projects", () => ({ status: 429, error: "espera" }))).estado, 429);
+  const negado = await pedir("terminal_poll", () => ({ status: 422, error: "Solo la terminal del usuario puede hacer esto." })); assert.equal(negado.datos.result.isError, true);
 });

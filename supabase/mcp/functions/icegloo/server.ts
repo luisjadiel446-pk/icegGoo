@@ -69,10 +69,9 @@ export async function handle(req: Request, bridge: Bridge): Promise<Response> {
   if (req.method !== "POST") return new Response(null, { status: 405, headers: { ...CORS, Allow: "POST, OPTIONS" } });
   // Inicio de sesión obligatorio: el acceso solo llega como "Authorization: Bearer".
   const token = (req.headers.get("authorization") ?? "").replace(/^Bearer /i, "");
-  const grant = /^[0-9a-f]{64}$/.test(token) ? await bridge(token, "permissions", {}) : { status: 401, error: "Inicia sesión en IceGloo." };
-  if (grant.status !== 200) {
-    return json({ error: grant.error }, grant.status, grant.status === 401 ? { "WWW-Authenticate": CHALLENGE + (token ? ', error="invalid_token"' : "") } : {});
-  }
+  const known = /^[0-9a-f]{64}$/.test(token);
+  const deny = (status: number, error?: string) => json({ error }, status, status === 401 ? { "WWW-Authenticate": CHALLENGE + (token ? ', error="invalid_token"' : "") } : {});
+  if (!known) return deny(401, "Inicia sesión en IceGloo.");
 
   let message: any;
   try {
@@ -85,6 +84,20 @@ export async function handle(req: Request, bridge: Bridge): Promise<Response> {
   if (message.id === undefined) return new Response(null, { status: 202, headers: CORS });
 
   const ok = (result: unknown) => json({ jsonrpc: "2.0", id: message.id, result });
+  const call = async (name: string) => {
+    const answer = await bridge(token, name, message.params?.arguments ?? {});
+    if (answer.status === 401 || answer.status === 429) return deny(answer.status, answer.error);
+    return ok(answer.status === 200
+      ? { content: [{ type: "text", text: JSON.stringify(answer.result) }] }
+      : { content: [{ type: "text", text: answer.error ?? "Error" }], isError: true });
+  };
+  // Leer y atender la terminal no necesitan preguntar antes por los permisos: el puente ya los comprueba.
+  // Cada llamada de menos cuenta, porque «icegloo servir» pregunta sin parar.
+  const direct = message.method === "tools/call" && TOOLS.find((tool) => tool.name === message.params?.name);
+  if (direct && direct.name !== "guia" && ["read", "terminal"].includes(direct.need)) return await call(direct.name);
+
+  const grant = await bridge(token, "permissions", {});
+  if (grant.status !== 200) return deny(grant.status, grant.error);
   const allowed = TOOLS.filter((tool) => tool.need === "read" || (tool.need === "terminal" ? grant.result.is_terminal : tool.need === "write" ? grant.result.can_write : grant.result.can_publish));
   switch (message.method) {
     case "initialize": {
@@ -100,10 +113,7 @@ export async function handle(req: Request, bridge: Bridge): Promise<Response> {
       if (!allowed.some((tool) => tool.name === name)) return json({ jsonrpc: "2.0", id: message.id, error: { code: -32602, message: "Herramienta desconocida o sin permiso" } });
       // La guía es texto fijo: no toca datos, así que no pasa por el puente.
       if (name === "guia") return ok({ content: [{ type: "text", text: GUIDE }] });
-      const answer = await bridge(token, name, message.params?.arguments ?? {});
-      return ok(answer.status === 200
-        ? { content: [{ type: "text", text: JSON.stringify(answer.result) }] }
-        : { content: [{ type: "text", text: answer.error ?? "Error" }], isError: true });
+      return await call(name);
     }
     default:
       return json({ jsonrpc: "2.0", id: message.id, error: { code: -32601, message: "Método no disponible" } });
