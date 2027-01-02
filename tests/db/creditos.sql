@@ -32,8 +32,8 @@ SELECT public.apk_reserve(pg_temp.u('e7'), NULL, 'App', 'x', '{}', 'apk') AS b \
 SET ROLE authenticated; SELECT pg_temp.exige(pg_temp.queda() = 819, 'un APK cuesta 60');
 SET ROLE service_role; UPDATE public.ice_apk_builds SET status = 'error' WHERE id = :'b'; UPDATE public.ice_apk_builds SET status = 'error' WHERE id = :'b';
 SET ROLE authenticated; SELECT pg_temp.exige(pg_temp.queda() = 879, 'si falla se devuelve una sola vez');
-SET ROLE service_role; SELECT public.credits_ai(pg_temp.u('e7')) FROM generate_series(1, 10);
-SET ROLE authenticated; SELECT pg_temp.exige(pg_temp.queda() = 878, '10 acciones de IA cuestan 1');
+SET ROLE service_role; SELECT public.credits_ai(pg_temp.u('e7')) FROM generate_series(1, 2);
+SET ROLE authenticated; SELECT pg_temp.exige(pg_temp.queda() = 878, '2 acciones de IA cuestan 1');
 -- Sin créditos se para y dice cuándo vuelven. El resto de la app sigue.
 RESET ROLE; UPDATE public.ice_credit_use SET credits = credits + 873 WHERE user_id = pg_temp.u('e7') AND kind = 'ia';
 SET ROLE service_role; SELECT pg_temp.falla($$SELECT public.apk_reserve(pg_temp.u('e7'), NULL, 'App', 'x', '{}', 'windows')$$, 'pasarse del tope', 'esto cuesta 40 y tienes 5');

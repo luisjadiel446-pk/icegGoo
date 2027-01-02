@@ -211,7 +211,6 @@ export async function run(db: any, grant: Grant, tool: string, args: any) {
   // «icegloo servir»: avisa de que sigue abierto y espera hasta 15 segundos a que haya algo nuevo.
   const serve = async (id: string, name: string) => {
     const session = uuid(args.session);
-    const mine = () => db.from("terminal_sessions").update({ seen_at: new Date().toISOString() }).eq("user_id", me).eq("project_id", id).eq("session", session);
     const waiting = (status: string) => db.from("terminal_commands").update({ status: "caducado" }).eq("user_id", me).eq("project_id", id).eq("status", status);
     if (args.close === true) {
       must(await db.from("terminal_grants").delete().eq("user_id", me).eq("session", session));
@@ -219,48 +218,39 @@ export async function run(db: any, grant: Grant, tool: string, args: any) {
       must(await waiting("pendiente"));
       return { closed: true };
     }
-    let row = must(await mine().select("code_hash").maybeSingle());
-    if (!row) {
+    // Una sola consulta por vuelta: da señal de vida, caduca lo viejo y dice qué hay.
+    const ask = async () => must(await db.rpc("terminal_turn", { p_user: me, p_project: id, p_session: session })) as any;
+    let now = await ask();
+    if (!now) {
       if (args.start !== true) {
         const other = must(await db.from("terminal_sessions").select("session, seen_at").eq("user_id", me).eq("project_id", id).maybeSingle());
         if (other?.session && Date.now() - Date.parse(other.seen_at) < 30_000) throw new Refused("Has abierto otro servidor para este proyecto. Este se cierra.");
       }
       // Lo que quedara de un servidor anterior no se ejecuta en este.
       must(await waiting("pendiente")); must(await waiting("ejecutando"));
-      row = { code_hash: null };
       must(await db.from("terminal_sessions").upsert({ user_id: me, project_id: id, isolated: args.isolated === true, seen_at: new Date().toISOString(), session, code_hash: null, info: String(args.info ?? "").slice(0, 300) }, { onConflict: "user_id,project_id" }));
+      now = await ask();
     }
     if (args.code !== undefined) {
       if (!/^[0-9a-f]{64}$/.test(String(args.code))) throw new Refused("Código no válido.");
       must(await db.from("terminal_sessions").update({ code_hash: args.code }).eq("user_id", me).eq("project_id", id).eq("session", session));
-      row.code_hash = args.code;
+      if (now) now.needs_code = false;
     }
-    must(await waiting("pendiente").lt("created_at", new Date(Date.now() - 600_000).toISOString()));
     const after = Number(args.after_id) || 0;
     const known = Number(args.granted) || 0;
-    // Cada vuelta gasta llamadas a funciones: quien pide esperar, espera hasta 45 segundos.
-    let end = Date.now() + (Number(args.wait) > 0 ? 45_000 : 0);
-    let alive = Date.now() + 15_000;
-    for (let turn = 0; ; turn++) {
-      const commands = must(await db.from("terminal_commands").select("id, author_name, command, folder, decision").eq("user_id", me).eq("project_id", id).eq("status", "pendiente").order("id", { ascending: true }).limit(20));
-      const answer = Date.now() >= end || commands.some((item: any) => item.decision || item.id > after);
-      // Los permisos y el código cambian poco: basta mirarlos cada 6 segundos y al responder.
-      if (answer || turn % 4 === 0) {
-        const [grants, state] = await Promise.all([
-          db.from("terminal_grants").select("name").eq("user_id", me).eq("session", session).order("created_at", { ascending: true }),
-          db.from("terminal_sessions").select("code_hash").eq("user_id", me).eq("project_id", id).eq("session", session).maybeSingle(),
-        ]).then((all) => all.map(must));
-        const needs_code = !state?.code_hash;
-        if (answer || needs_code || grants.length !== known) return { project: name, commands, granted: grants.map((item: any) => item.name), needs_code };
+    // Cada llamada cuesta: quien pide esperar, espera hasta 45 segundos.
+    const end = Date.now() + (Number(args.wait) > 0 ? 45_000 : 0);
+    for (;;) {
+      // Cerrada o sustituida mientras esperaba: la próxima llamada lo aclara.
+      if (!now) return { project: name, commands: [], granted: [], needs_code: true };
+      // Si la persona ha elegido otro proyecto, la próxima llamada ya es para ese.
+      const moved = args.project_id === undefined && now.focus !== id;
+      if (Date.now() >= end || moved || now.needs_code || now.granted.length !== known || now.commands.some((item: any) => item.decision || item.id > after)) {
+        return { project: name, commands: now.commands, granted: now.granted, needs_code: now.needs_code };
       }
-      if (Date.now() >= alive) {
-        // Las apps lo dan por cerrado a los 30 segundos sin señal.
-        alive = Date.now() + 15_000;
-        must(await mine());
-        // Si la persona ha elegido otro proyecto, la próxima llamada ya es para ese.
-        if (args.project_id === undefined && await focusOf(db, me) !== id) { end = 0; continue; }
-      }
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+      // Trabajando se mira a menudo; parada, cada 4 segundos.
+      await new Promise((resolve) => setTimeout(resolve, now.busy ? 1500 : 4000));
+      now = await ask();
     }
   };
 

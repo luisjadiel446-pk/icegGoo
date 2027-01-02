@@ -8,10 +8,10 @@ Precios públicos consultados el 1 de enero de 2027. Hoy todo cabe en los planes
 |---|---|---|
 | Crear un APK | 1 a 3 min de Linux en GitHub Actions, a 0,006 $/min: hasta 0,018 $ | 60 |
 | Crear un programa de Windows | 1 min de Windows, a 0,010 $/min | 40 |
-| Una acción de una IA por MCP o un comando de terminal | 2 o 3 llamadas a funciones: unos 0,000006 $ | 0,1 |
+| Una acción de una IA por MCP o un comando de terminal | 2 o 3 llamadas a funciones: unos 0,000006 $ | 0,5 |
 | Publicar en la Store | Guardar el archivo (0,0213 $/GB al mes) y sus descargas (0,09 $/GB) | 5 + 2 por MB |
 
-Un crédito son unos 0,0003 $. El APK se cobra por su caso peor. El programa de Windows lleva margen porque GitHub redondea al minuto siguiente. Las acciones de IA cuestan mucho menos que su precio: el límite está para que una cuenta no gaste ella sola las 500.000 llamadas al mes del plan gratis. En la Store pesa más la descarga que el guardado: un archivo de 50 MB cuesta 105 créditos, unos 0,03 $, lo que valen unas 7 descargas.
+Un crédito son unos 0,0003 $. El APK se cobra por su caso peor. El programa de Windows lleva margen porque GitHub redondea al minuto siguiente. Las acciones de IA cuestan mucho menos que su precio: el límite está para que unas pocas cuentas no gasten las 500.000 llamadas al mes del plan gratis (con 2.000 acciones por cuenta, unas 6.000 llamadas). En la Store pesa más la descarga que el guardado: un archivo de 50 MB cuesta 105 créditos, unos 0,03 $, lo que valen unas 7 descargas.
 
 ## Cuánto tiene cada cuenta
 
