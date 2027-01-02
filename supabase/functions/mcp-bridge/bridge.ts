@@ -380,7 +380,7 @@ export async function run(db: any, grant: Grant, tool: string, args: any) {
       // La ruta la elige el servidor: siempre dentro de la carpeta del usuario.
       // Con el tamaño por delante, a R2. Sin él (terminales antiguas), a Supabase como antes.
       if (args.size_bytes !== undefined) {
-        const room = await prepare(db, storeEnv, me, "apk", args.size_bytes);
+        const room = await prepare(db, storeEnv, me, "apk", Number(args.size_bytes));
         return { upload_id: room.upload_id, upload_url: room.url, method: "PUT", content_type: APK_TYPE, headers: room.headers, max_bytes: APK_MAX };
       }
       const upload_id = crypto.randomUUID();
