@@ -1,6 +1,9 @@
 // Operaciones que el servidor MCP puede hacer en nombre del dueño de un enlace.
 // Toda consulta se filtra por su user_id: aquí se usa la clave service_role.
-export class Refused extends Error {}
+import { prepare, Refused, uploaded } from "../store-files/files.ts";
+import { r2FromEnv } from "../store-files/r2.ts";
+export { Refused };
+const storeEnv = { fetch, supabase: "", r2: r2FromEnv((name) => (globalThis as any).Deno?.env.get(name)) };
 const APK_MAX = 50 * 1024 * 1024;
 const APK_TYPE = "application/vnd.android.package-archive";
 
@@ -375,6 +378,11 @@ export async function run(db: any, grant: Grant, tool: string, args: any) {
     case "prepare_apk_upload": {
       publish();
       // La ruta la elige el servidor: siempre dentro de la carpeta del usuario.
+      // Con el tamaño por delante, a R2. Sin él (terminales antiguas), a Supabase como antes.
+      if (args.size_bytes !== undefined) {
+        const room = await prepare(db, storeEnv, me, "apk", args.size_bytes);
+        return { upload_id: room.upload_id, upload_url: room.url, method: "PUT", content_type: APK_TYPE, headers: room.headers, max_bytes: APK_MAX };
+      }
       const upload_id = crypto.randomUUID();
       const signed = must(await db.storage.from("store").createSignedUploadUrl(`${me}/${upload_id}/0.apk`));
       return { upload_id, upload_url: signed.signedUrl, method: "PUT", content_type: APK_TYPE, max_bytes: APK_MAX };
@@ -389,7 +397,8 @@ export async function run(db: any, grant: Grant, tool: string, args: any) {
       const fileName = args.file_name === undefined ? "app.apk" : text(args.file_name, "file_name", 100);
       if (!/^[^/\\\u0000-\u001f]+\.apk$/i.test(fileName)) throw new Refused("El nombre debe terminar en .apk.");
       const bucket = db.storage.from("store");
-      const found = must(await bucket.list(folder)).find((file: any) => file.name === "0.apk");
+      const inR2 = must(await db.from("store_files").select("size").eq("path", folder + "/0.apk").maybeSingle());
+      const found = inR2 ? await uploaded(storeEnv, folder + "/0.apk") && { metadata: inR2 } : must(await bucket.list(folder)).find((file: any) => file.name === "0.apk");
       if (!found) throw new Refused("No se subió el APK. Usa prepare_apk_upload y sube el archivo primero.");
       if (!(found.metadata?.size > 0) || found.metadata.size > APK_MAX) {
         await bucket.remove([folder + "/0.apk"]);

@@ -351,9 +351,9 @@ async function apk(args) {
   if (!info?.isFile()) throw new Fail("No encuentro el archivo: " + file);
   if (!info.size || info.size > 50 * 1024 * 1024) throw new Fail("El APK está vacío o pasa de 50 MB.");
   if (!await yes(`«${title}» quedará visible para CUALQUIERA. ¿Publicar ${path.basename(file)}?`)) return say("No se publicó.");
-  const upload = await tool("prepare_apk_upload");
+  const upload = await tool("prepare_apk_upload", { size_bytes: info.size });
   say("Subiendo…");
-  const response = await fetch(upload.upload_url, { method: "PUT", headers: { "Content-Type": upload.content_type }, body: await readFile(file) })
+  const response = await fetch(upload.upload_url, { method: "PUT", headers: upload.headers ?? { "Content-Type": upload.content_type }, body: await readFile(file) })
     .catch(() => { throw new Fail("Se cortó la subida."); });
   if (!response.ok) throw new Fail("No se pudo subir el APK (" + response.status + ").");
   const done = await tool("publish_apk", { upload_id: upload.upload_id, title, file_name: path.basename(file), ...(publication_id ? { publication_id } : {}) });

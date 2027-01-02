@@ -7,7 +7,7 @@ CREATE FUNCTION pg_temp.exige(bien boolean, que text) RETURNS void LANGUAGE plpg
 CREATE FUNCTION pg_temp.falla(orden text, que text, como text DEFAULT '') RETURNS void LANGUAGE plpgsql AS $$ BEGIN
     BEGIN EXECUTE orden; EXCEPTION WHEN raise_exception OR insufficient_privilege THEN IF SQLERRM LIKE '%' || como || '%' THEN RETURN; END IF; RAISE; END; RAISE EXCEPTION 'FALLA: se pudo %', que; END $$;
 CREATE FUNCTION pg_temp.queda() RETURNS numeric LANGUAGE sql AS $$ SELECT (public.my_credits() ->> 'left')::numeric $$;
-INSERT INTO auth.users (id, email) VALUES (pg_temp.u('e7'), 'e7@prueba.test'), (pg_temp.u('e8'), 'e8@prueba.test');
+INSERT INTO auth.users (id, email) VALUES (pg_temp.u('e7'), 'e7@prueba.test'), (pg_temp.u('e8'), 'e8@prueba.test'), (pg_temp.u('e9'), 'e9@prueba.test');
 INSERT INTO storage.objects (bucket_id, name, metadata) VALUES ('store', pg_temp.u('e7') || '/p/0', '{"size": 1000}'), ('store', pg_temp.u('e7') || '/g/0.apk', '{"size": 52428800}'), ('store', pg_temp.u('e7') || '/h/0.apk', '{"size": 1048577}');
 SET ROLE authenticated; SELECT pg_temp.soy('e7');
 SELECT pg_temp.exige(pg_temp.queda() = 1000 AND (public.my_credits() ->> 'pro') = 'false', 'gratis empieza con 1.000');
@@ -26,6 +26,24 @@ INSERT INTO public.store_items (title, category, files) VALUES ('App', 'apk', js
 SELECT pg_temp.exige(pg_temp.queda() = 888, '50 MB cuestan 105');
 UPDATE public.store_items SET files = jsonb_build_array(jsonb_build_object('name', 'a.apk', 'path', pg_temp.u('e7') || '/h/0.apk')) WHERE title = 'App';
 SELECT pg_temp.exige(pg_temp.queda() = 879, 'una versión nueva paga su archivo');
+-- R2: el precio sale del tamaño apuntado; nadie más que el servidor aparta sitio y nunca se pasa del tope.
+SELECT pg_temp.falla($$SELECT public.store_reserve(pg_temp.u('e7'), 'x', 1, 9)$$, 'apartar sitio desde la app', 'permission denied');
+SELECT pg_temp.falla($$SELECT * FROM public.store_files$$, 'ver los archivos de todos', 'permission denied');
+SET ROLE service_role;
+SELECT public.store_reserve(pg_temp.u('e9'), pg_temp.u('e9') || '/r/0.apk', 10485760, 9000000000);
+SELECT pg_temp.falla($$SELECT public.store_reserve(pg_temp.u('e9'), 'y', 10, 10485765)$$, 'pasar del tope de la Store', 'La Store está llena');
+SELECT pg_temp.falla($$SELECT public.store_reserve(pg_temp.u('e9'), 'y' || n, 1, 9000000000) FROM generate_series(1, 20) n$$, 'subir sin parar', 'muchos archivos');
+SELECT pg_temp.exige(public.store_unused() IS NULL, 'lo recién subido no se borra');
+RESET ROLE; UPDATE public.store_files SET created_at = now() - interval '2 hours';
+INSERT INTO public.store_files SELECT pg_temp.u('e9') || '/lleno/' || n, pg_temp.u('e9'), 52428800, now() - interval '1 day' FROM generate_series(1, 9) n;
+SET ROLE service_role; SELECT pg_temp.falla($$SELECT public.store_reserve(pg_temp.u('e9'), 'z', 52428800, 9000000000)$$, 'pasar de 500 MB', 'No te cabe');
+SELECT pg_temp.exige(cardinality(public.store_unused()) = 10, 'lo que no se usa se puede borrar');
+RESET ROLE; DELETE FROM public.store_files WHERE path LIKE '%/lleno/%'; SELECT pg_temp.soy('e9'); SET ROLE authenticated;
+INSERT INTO public.store_items (title, category, files) VALUES ('En R2', 'apk', jsonb_build_array(jsonb_build_object('name', 'a.apk', 'path', pg_temp.u('e9') || '/r/0.apk')));
+SELECT pg_temp.exige(pg_temp.queda() = 975, '10 MB en R2 cuestan 25');
+SELECT pg_temp.exige(public.my_storage() = 10485760, 'lo de R2 cuenta en mi espacio');
+SET ROLE service_role; SELECT pg_temp.exige(public.store_unused() IS NULL, 'lo publicado no se borra');
+SET ROLE authenticated; SELECT pg_temp.soy('e7');
 -- APK: se cobra al empezar y se devuelve si falla.
 SET ROLE service_role;
 SELECT public.apk_reserve(pg_temp.u('e7'), NULL, 'App', 'x', '{}', 'apk') AS b \gset
